@@ -1,0 +1,26 @@
+# Bij elke push naar main: de nieuwe versie uitrollen op mijn server thuis.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # ook manueel te starten via het tabblad Actions
+
+jobs:
+  deploy:
+    # Draait op mijn eigen server (self-hosted runner), niet bij GitHub.
+    # De runner haalt zelf werk op bij GitHub, dus er hoeft geen poort open.
+    runs-on: self-hosted
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v5
+
+      # --wait: wacht tot alles draait (en healthy is), anders faalt de pipeline
+      - name: Bouwen en herstarten
+        run: docker compose up -d --build --remove-orphans --wait
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+
+      - name: Oude images opruimen
+        run: docker image prune -f
