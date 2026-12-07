@@ -1,6 +1,6 @@
-// Praat met de backend. Let op: de URL's zijn RELATIEF ("/api/state").
-// De browser stuurt ze dus naar dezelfde host als waar de pagina vandaan kwam
-// (bv. http://mods.localhost). Traefik stuurt dat door naar de container.
+// Praat met de backend. Let op: de URL's zijn RELATIEF ("api/state", zonder / vooraan).
+// De app draait onder /mods/, dus de browser vraagt /mods/api/state.
+// Traefik haalt /mods eraf en stuurt /api/state door naar de container.
 // Nooit "http://mods:3000" gebruiken: die naam bestaat alleen BINNEN het Docker-netwerk,
 // en de browser draait op jouw pc, niet in Docker.
 

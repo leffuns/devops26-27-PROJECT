@@ -31,7 +31,7 @@ export function render(state) {
           <button class="btn" type="button" data-action="autofix" ${orderIssues.length === 0 ? 'disabled' : ''}>
             ${icon('sparkles')}<span>Automatisch oplossen</span>
           </button>
-          <a class="btn" href="/api/export/plugins.txt" download="plugins.txt">${icon('download')}<span>plugins.txt</span></a>
+          <a class="btn" href="api/export/plugins.txt" download="plugins.txt">${icon('download')}<span>plugins.txt</span></a>
         </div>
       </header>
 
@@ -108,7 +108,7 @@ export function mount(root, app) {
     busy = true;
     changedSinceSend = false;
     try {
-      const next = await api('PUT', '/api/load-order', { ids: currentIds() });
+      const next = await api('PUT', 'api/load-order', { ids: currentIds() });
       if (changedSinceSend) {
         app.setState(next); // er is intussen weer geschoven: niet hertekenen, de volgende send komt eraan
       } else {

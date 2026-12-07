@@ -3,7 +3,8 @@ name: selfhosted
 services:
 
   # ===== Reverse proxy =====
-  # Enige container met een poort naar buiten. Stuurt elk verzoek naar de juiste dienst.
+  # Stuurt elk verzoek naar de juiste dienst, op basis van het pad (/mods, ...).
+  # Alleen bereikbaar op de pc zelf. Tailscale Funnel zet het publiek op HTTPS.
   traefik:
     image: traefik:v3.6
     restart: unless-stopped
@@ -13,7 +14,7 @@ services:
       - --providers.docker.network=proxy
       - --entrypoints.web.address=:80
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro   # zo leest Traefik de labels van andere containers
     networks:
@@ -37,7 +38,13 @@ services:
       - backend
     labels:
       - traefik.enable=true
-      - traefik.http.routers.mods.rule=Host(`mods.${DOMAIN}`)
+      - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
+      - traefik.http.routers.mods.middlewares=mods-slash,mods-strip
+      # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
+      - traefik.http.middlewares.mods-slash.redirectregex.regex=^(.*)/mods$$
+      - traefik.http.middlewares.mods-slash.redirectregex.replacement=$${1}/mods/
+      # /mods eraf halen: de app zelf denkt dat hij op / staat
+      - traefik.http.middlewares.mods-strip.stripprefix.prefixes=/mods
       - traefik.http.services.mods.loadbalancer.server.port=3000
 
   # ===== Database van Mod Ledger =====

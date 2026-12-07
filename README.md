@@ -6,11 +6,20 @@ Mijn eigen diensten draaien in Docker-containers op hardware die ik zelf beheer,
 
 Dit project wordt stap voor stap opgebouwd. De Git-historiek toont hoe het gegroeid is.
 
+## Hoe het verkeer loopt
+
+```text
+browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (localhost:80) → containers
+```
+
+- **Tailscale Funnel** maakt mijn pc thuis publiek bereikbaar via HTTPS, met een certificaat van Tailscale. Op mijn router staat geen enkele poort open.
+- **Traefik** luistert alleen op localhost en verdeelt het verkeer op basis van het pad.
+
 ## Diensten
 
-| Adres | Dienst |
+| Pad | Dienst |
 |---|---|
-| `mods.<domein>` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) |
+| `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) |
 
 ## Lokaal starten
 
@@ -19,7 +28,19 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Vul eerst een wachtwoord in `.env` in. Open daarna <http://mods.localhost>.
+Vul eerst een wachtwoord in `.env` in. Open daarna <http://localhost/mods/>.
+
+## Publiek zetten (eenmalig, op de server)
+
+1. Installeer [Tailscale](https://tailscale.com/download) en log in. Zet in het Tailscale-menu *Run unattended* aan.
+2. In PowerShell:
+
+   ```powershell
+   tailscale funnel --bg 80
+   ```
+
+   De eerste keer toont dit een link om HTTPS en Funnel aan te zetten voor je Tailscale-netwerk.
+   Daarna blijft Funnel aan, ook na een herstart. `tailscale funnel status` toont het publieke adres.
 
 ## Automatisch uitrollen
 
@@ -28,6 +49,6 @@ Dat gebeurt via een *self-hosted runner*: een programma van GitHub op mijn serve
 
 Eenmalig instellen op GitHub (Settings):
 
-1. **Secrets and variables → Actions**: secret `POSTGRES_PASSWORD` (zelfde als in `.env`) en variable `DOMAIN`.
-2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server en installeer de runner als service.
+1. **Secrets and variables → Actions**: secret `POSTGRES_PASSWORD`.
+2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.

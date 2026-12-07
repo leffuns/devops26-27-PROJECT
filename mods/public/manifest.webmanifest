@@ -3,11 +3,11 @@
   "short_name": "Mods",
   "description": "Hou je Skyrim-mods, vereisten en laadvolgorde bij.",
   "lang": "nl",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0e1013",
   "theme_color": "#0e1013",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

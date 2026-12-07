@@ -39,7 +39,7 @@ export const app = {
   },
 
   async reload() {
-    this.update(await api('GET', '/api/state'));
+    this.update(await api('GET', 'api/state'));
   },
 
   navigate(hash) {
@@ -98,7 +98,7 @@ async function toggleMod(id, button) {
   const next = !mod.is_active;
   button.setAttribute('aria-checked', String(next)); // meteen tonen, niet wachten op de server
   try {
-    app.update(await api('PATCH', `/api/mods/${id}`, { is_active: next }));
+    app.update(await api('PATCH', `api/mods/${id}`, { is_active: next }));
     toast(`${mod.name} staat nu ${next ? 'aan' : 'uit'}.`, 'success');
   } catch (error) {
     button.setAttribute('aria-checked', String(mod.is_active));
@@ -110,7 +110,7 @@ async function autoFixOrder(button) {
   button.disabled = true;
   const before = app.state.mods.map((mod) => mod.id).join();
   try {
-    const next = await api('POST', '/api/load-order/auto');
+    const next = await api('POST', 'api/load-order/auto');
     const changed = next.mods.map((mod) => mod.id).join() !== before;
     app.update(next);
     toast(changed ? 'Laadvolgorde opgelost.' : 'De laadvolgorde was al in orde.', 'success');
@@ -164,7 +164,7 @@ window.addEventListener('hashchange', () => {
 
 async function start() {
   try {
-    app.state = await api('GET', '/api/state');
+    app.state = await api('GET', 'api/state');
     render();
   } catch (error) {
     view.innerHTML = String(html`

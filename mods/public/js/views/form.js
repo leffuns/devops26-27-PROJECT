@@ -148,8 +148,8 @@ export function mount(root, app, [idText]) {
     button.disabled = true;
     try {
       const result = editing
-        ? await api('PUT', `/api/mods/${idText}`, body)
-        : await api('POST', '/api/mods', body);
+        ? await api('PUT', `api/mods/${idText}`, body)
+        : await api('POST', 'api/mods', body);
       app.setState(result);
       app.navigate(`#/mods/${result.savedId}`);
       app.toast(editing ? 'Wijzigingen opgeslagen.' : `${body.name.trim()} is toegevoegd.`, 'success');

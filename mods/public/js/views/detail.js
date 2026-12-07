@@ -101,7 +101,7 @@ export function mount(root, app, [idText]) {
     });
     if (!ok) return;
     try {
-      app.setState(await api('DELETE', `/api/mods/${id}`));
+      app.setState(await api('DELETE', `api/mods/${id}`));
       app.navigate('#/mods');
       app.toast(`${mod.name} is verwijderd.`, 'success');
     } catch (error) {

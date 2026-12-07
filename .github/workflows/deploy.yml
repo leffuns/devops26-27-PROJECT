@@ -19,7 +19,6 @@ jobs:
       - name: Bouwen en herstarten
         run: docker compose up -d --build --remove-orphans --wait
         env:
-          DOMAIN: ${{ vars.DOMAIN }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
       - name: Oude images opruimen
