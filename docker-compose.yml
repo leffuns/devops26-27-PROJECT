@@ -41,8 +41,9 @@ services:
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
       - traefik.http.routers.mods.middlewares=mods-slash,mods-strip
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
-      - traefik.http.middlewares.mods-slash.redirectregex.regex=^(.*)/mods$$
-      - traefik.http.middlewares.mods-slash.redirectregex.replacement=$${1}/mods/
+      # Zonder http/https erin, zodat de browser bij HTTPS blijft.
+      - traefik.http.middlewares.mods-slash.redirectregex.regex=^.*/mods$$
+      - traefik.http.middlewares.mods-slash.redirectregex.replacement=/mods/
       # /mods eraf halen: de app zelf denkt dat hij op / staat
       - traefik.http.middlewares.mods-strip.stripprefix.prefixes=/mods
       - traefik.http.services.mods.loadbalancer.server.port=3000
