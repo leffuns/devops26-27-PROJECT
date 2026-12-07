@@ -1,7 +1,7 @@
 // Pagina met de details van één mod: #/mods/12
 import { api } from '../api.js';
 import { html, icon } from '../html.js';
-import { categoryChip, formatDate, issueItem, modsById, notFound, toggleSwitch } from '../components.js';
+import { formatDate, issueItem, modsById, notFound, toggleSwitch } from '../components.js';
 
 export function title(state, [id]) {
   return state.mods.find((mod) => mod.id === Number(id))?.name ?? 'Niet gevonden';
@@ -26,8 +26,7 @@ export function render(state, [idText]) {
 
       <header class="detail-header">
         <div>
-          <p class="eyebrow">${mod.category}</p>
-          <h1>${mod.name}</h1>
+          <h1 class="h-name">${mod.name}</h1>
           <p class="lede">${meta.filter(Boolean).join(' · ')}</p>
         </div>
         <div class="detail-status">
@@ -37,11 +36,11 @@ export function render(state, [idText]) {
       </header>
 
       <div class="actions detail-actions">
-        <a class="btn" href="#/mods/${mod.id}/edit">${icon('edit')}<span>Bewerken</span></a>
+        <a class="btn" href="#/mods/${mod.id}/edit">Bewerken</a>
         ${mod.nexus_url
-          ? html`<a class="btn" href="${mod.nexus_url}" target="_blank" rel="noopener noreferrer">${icon('external')}<span>Downloadpagina</span></a>`
+          ? html`<a class="btn" href="${mod.nexus_url}" target="_blank" rel="noopener noreferrer">Downloadpagina ↗</a>`
           : ''}
-        <button class="btn btn-danger" type="button" data-action="delete">${icon('trash')}<span>Verwijderen</span></button>
+        <button class="btn btn-danger" type="button" data-action="delete">Verwijderen</button>
       </div>
 
       ${issues.length > 0
@@ -49,31 +48,28 @@ export function render(state, [idText]) {
         : ''}
 
       <div class="detail-grid">
-        ${relationCard({
+        ${relationSection({
           title: 'Vereist',
-          iconName: 'link',
           mods: requires,
-          empty: 'Deze mod heeft niets anders nodig.',
+          empty: 'Niets.',
           note: (other) => (other.is_active ? '' : 'staat uit'),
         })}
-        ${relationCard({
+        ${relationSection({
           title: 'Vereist door',
-          iconName: 'package',
           mods: requiredBy,
-          empty: 'Geen enkele mod heeft deze nodig. Veilig om te verwijderen.',
+          empty: 'Geen enkele mod. Veilig om te verwijderen.',
           note: (other) => (other.is_active ? '' : 'uit'),
         })}
-        ${relationCard({
+        ${relationSection({
           title: 'Werkt niet samen met',
-          iconName: 'zap',
           mods: conflicts,
           empty: 'Geen bekende conflicten.',
           note: (other) => (other.is_active ? 'staat aan' : ''),
         })}
-        <section class="card">
-          <div class="card-head"><h2>${icon('file')} Details</h2></div>
+        <section>
+          <h2 class="section-title">Details</h2>
           <dl class="facts">
-            <dt>Categorie</dt><dd>${categoryChip(state, mod.category)}</dd>
+            <dt>Categorie</dt><dd>${mod.category}</dd>
             <dt>Plugin</dt><dd>${mod.plugin ? html`<code>${mod.plugin}</code>` : html`<span class="muted">geen</span>`}</dd>
             <dt>Toegevoegd</dt><dd>${formatDate(mod.created_at)}</dd>
             <dt>Gewijzigd</dt><dd>${formatDate(mod.updated_at)}</dd>
@@ -110,10 +106,10 @@ export function mount(root, app, [idText]) {
   });
 }
 
-function relationCard({ title, iconName, mods, empty, note }) {
+function relationSection({ title, mods, empty, note }) {
   return html`
-    <section class="card">
-      <div class="card-head"><h2>${icon(iconName)} ${title}</h2></div>
+    <section>
+      <h2 class="section-title">${title}</h2>
       ${mods.length > 0
         ? html`<ul class="relation-list">
             ${mods.map((other) => html`

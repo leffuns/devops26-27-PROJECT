@@ -22,28 +22,23 @@ export function render(state) {
     <div class="page">
       <header class="page-header">
         <div>
-          <p class="eyebrow">Laadvolgorde</p>
           <h1>Volgorde</h1>
-          <p class="lede">Bovenaan laadt eerst. Een mod moet altijd ná de mods laden die hij vereist.
-            Sleep aan ${icon('grip', 'icon icon-inline')} of gebruik de pijltjes.</p>
+          <p class="lede">Bovenaan laadt eerst. Sleep aan ${icon('grip', 'icon icon-inline')} of gebruik de pijltjes.</p>
         </div>
         <div class="actions">
-          <button class="btn" type="button" data-action="autofix" ${orderIssues.length === 0 ? 'disabled' : ''}>
-            ${icon('sparkles')}<span>Automatisch oplossen</span>
-          </button>
-          <a class="btn" href="api/export/plugins.txt" download="plugins.txt">${icon('download')}<span>plugins.txt</span></a>
+          <button class="btn" type="button" data-action="autofix" ${orderIssues.length === 0 ? 'disabled' : ''}>Automatisch oplossen</button>
+          <a class="btn" href="api/export/plugins.txt" download="plugins.txt">plugins.txt</a>
         </div>
       </header>
 
       ${tooEarly > 0
-        ? html`<div class="banner banner-warning" role="status">${icon('alert')}
-            <p><strong>${tooEarly} ${tooEarly === 1 ? 'mod laadt' : 'mods laden'} te vroeg.</strong>
-            "Automatisch oplossen" verschuift alleen wat nodig is.</p></div>`
-        : html`<div class="banner banner-ok" role="status">${icon('check')}
-            <p>Alles laadt in een geldige volgorde. ${activePlugins} actieve plugins.</p></div>`}
+        ? html`<p class="banner banner-warning" role="status">
+            <strong>${tooEarly} ${tooEarly === 1 ? 'mod laadt' : 'mods laden'} te vroeg.</strong>
+            Automatisch oplossen verschuift alleen wat nodig is.</p>`
+        : html`<p class="banner banner-ok" role="status">Geldige volgorde, ${activePlugins} actieve plugins.</p>`}
 
       ${state.mods.length === 0
-        ? emptyState({ iconName: 'layers', title: 'Nog geen mods', text: 'Voeg eerst een paar mods toe.' })
+        ? emptyState({ title: 'Nog geen mods', text: 'Voeg eerst een paar mods toe.' })
         : html`
           <ol class="order-list" aria-label="Laadvolgorde">
             ${state.mods.map((mod, index) => item(mod, index, state.mods.length, loadsTooEarly.get(mod.id)))}
@@ -60,7 +55,7 @@ function item(mod, index, total, mustLoadAfter) {
         <a href="#/mods/${mod.id}">${mod.name}</a>
         <small>${mod.plugin || 'geen plugin'}${mod.is_active ? '' : ' · uit'}</small>
         ${mustLoadAfter
-          ? html`<small class="order-flag">${icon('alert')} moet ná ${mustLoadAfter.map((other) => other.name).join(', ')}</small>`
+          ? html`<small class="order-flag">moet ná ${mustLoadAfter.map((other) => other.name).join(', ')}</small>`
           : ''}
       </div>
       <div class="order-btns">

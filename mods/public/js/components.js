@@ -1,5 +1,5 @@
 // Kleine bouwstenen die op meerdere pagina's terugkomen.
-import { html, icon } from './html.js';
+import { html } from './html.js';
 
 export const ISSUE_TITLE = {
   missing: 'Vereiste staat uit',
@@ -33,7 +33,7 @@ export function describeIssue(issue, byId) {
 export function issueItem(issue, byId) {
   return html`
     <li class="issue issue-${issue.severity}">
-      ${icon(issue.type === 'conflict' ? 'zap' : 'alert')}
+      <span class="issue-mark" aria-hidden="true"></span>
       <div>
         <strong>${ISSUE_TITLE[issue.type]}</strong>
         <p>${describeIssue(issue, byId)}</p>
@@ -41,9 +41,8 @@ export function issueItem(issue, byId) {
     </li>`;
 }
 
-export function categoryChip(state, category) {
-  const index = state.categories.indexOf(category);
-  return html`<span class="chip"><i class="dot c${index === -1 ? 9 : index}"></i>${category}</span>`;
+export function categoryChip(category) {
+  return html`<span class="chip chip-cat">${category}</span>`;
 }
 
 export function toggleSwitch(mod) {
@@ -54,10 +53,9 @@ export function toggleSwitch(mod) {
       data-toggle="${mod.id}"></button>`;
 }
 
-export function emptyState({ iconName, title, text, action }) {
+export function emptyState({ title, text, action }) {
   return html`
     <div class="empty">
-      ${icon(iconName)}
       <h2>${title}</h2>
       <p>${text}</p>
       ${action ?? ''}
@@ -68,7 +66,6 @@ export function notFound() {
   return html`
     <div class="page">
       ${emptyState({
-        iconName: 'alert',
         title: 'Mod niet gevonden',
         text: 'Misschien is hij net verwijderd.',
         action: html`<a class="btn" href="#/mods">Naar alle mods</a>`,

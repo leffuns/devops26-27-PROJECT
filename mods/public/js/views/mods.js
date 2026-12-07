@@ -16,12 +16,7 @@ export function render(state) {
   return html`
     <div class="page">
       <header class="page-header">
-        <div>
-          <p class="eyebrow">Bibliotheek</p>
-          <h1>Mods</h1>
-          <p class="lede">Alles wat je geïnstalleerd hebt. Tik op een mod voor details, of zet hem meteen aan of uit.</p>
-        </div>
-        <a class="btn btn-primary" href="#/mods/new">${icon('plus')}<span>Mod toevoegen</span></a>
+        <h1>Mods</h1>
       </header>
 
       <div class="toolbar">
@@ -95,17 +90,15 @@ export function mount(root, app) {
 function results(state) {
   if (state.mods.length === 0) {
     return emptyState({
-      iconName: 'package',
       title: 'Nog geen mods',
       text: 'Voeg je eerste mod toe.',
-      action: html`<a class="btn btn-primary" href="#/mods/new">${icon('plus')}<span>Mod toevoegen</span></a>`,
+      action: html`<a class="btn btn-primary" href="#/mods/new">Mod toevoegen</a>`,
     });
   }
 
   const list = filtered(state);
   if (list.length === 0) {
     return emptyState({
-      iconName: 'search',
       title: 'Niets gevonden',
       text: 'Geen enkele mod past bij deze filters.',
       action: html`<button class="btn" type="button" data-action="clear-filters">Filters wissen</button>`,
@@ -122,7 +115,7 @@ function results(state) {
     <p class="result-count">${list.length === state.mods.length ? `${list.length} mods` : `${list.length} van ${state.mods.length} mods`}</p>
     <div class="mod-list">
       <div class="mod-head" aria-hidden="true">
-        <span>#</span><span>Mod</span><span>Categorie</span><span>Status</span><span>Aan</span>
+        <span>#</span><span>Mod</span><span>Categorie</span><span>Staat</span><span>Aan</span>
       </div>
       ${list.map((mod) => row(state, mod, positions.get(mod.id), issueCounts.get(mod.id) ?? 0))}
     </div>`;
@@ -132,11 +125,11 @@ function row(state, mod, position, issueCount) {
   const sub = [mod.author, mod.version && `v${mod.version}`, mod.plugin].filter(Boolean).join(' · ');
   let status;
   if (issueCount > 0) {
-    status = html`<span class="chip chip-error">${icon('alert')}${issueCount} ${issueCount === 1 ? 'probleem' : 'problemen'}</span>`;
+    status = html`<span class="chip chip-error">${issueCount} ${issueCount === 1 ? 'probleem' : 'problemen'}</span>`;
   } else if (!mod.is_active) {
-    status = html`<span class="chip chip-off">Uit</span>`;
+    status = html`<span class="chip chip-off">uit</span>`;
   } else {
-    status = html`<span class="chip chip-ok">${icon('check')}In orde</span>`;
+    status = html`<span class="chip chip-ok">in orde</span>`;
   }
 
   return html`
@@ -144,10 +137,10 @@ function row(state, mod, position, issueCount) {
       <span class="mod-pos" title="Plaats in de laadvolgorde">${position}</span>
       <div class="mod-main">
         <h3 class="mod-name"><a href="#/mods/${mod.id}">${mod.name}</a></h3>
-        <p class="mod-sub">${sub || 'Geen extra info'}</p>
+        <p class="mod-sub">${sub || '—'}</p>
       </div>
       <div class="mod-tags">
-        ${categoryChip(state, mod.category)}
+        ${categoryChip(mod.category)}
         ${status}
       </div>
       ${toggleSwitch(mod)}

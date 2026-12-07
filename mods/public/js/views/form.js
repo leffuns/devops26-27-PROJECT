@@ -28,10 +28,7 @@ export function render(state, [idText]) {
       <a class="back" href="${backHref}">${icon('chevron-left')}${editing ? 'Terug naar de mod' : 'Alle mods'}</a>
 
       <header class="page-header">
-        <div>
-          <p class="eyebrow">${editing ? 'Bewerken' : 'Nieuwe mod'}</p>
-          <h1>${editing ? mod.name : 'Mod toevoegen'}</h1>
-        </div>
+        <h1 class="${editing ? 'h-name' : ''}">${editing ? mod.name : 'Nieuwe mod'}</h1>
       </header>
 
       <form class="form" novalidate>
@@ -96,7 +93,7 @@ export function render(state, [idText]) {
 
         <div class="form-actions">
           <a class="btn btn-ghost" href="${backHref}">Annuleren</a>
-          <button class="btn btn-primary" type="submit">${icon('check')}<span>${editing ? 'Opslaan' : 'Toevoegen'}</span></button>
+          <button class="btn btn-primary" type="submit">${editing ? 'Opslaan' : 'Toevoegen'}</button>
         </div>
       </form>
     </div>`;

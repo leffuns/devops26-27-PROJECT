@@ -5,8 +5,8 @@
   "lang": "nl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0e1013",
-  "theme_color": "#0e1013",
+  "background_color": "#07090c",
+  "theme_color": "#07090c",
   "icons": [
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
