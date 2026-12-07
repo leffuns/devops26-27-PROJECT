@@ -1,0 +1,19 @@
+{
+  "name": "mods",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mod Ledger: Skyrim mod tracker met vereisten, conflicten en laadvolgorde",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
