@@ -38,6 +38,29 @@ services:
       - traefik.http.routers.info.priority=1   # laagste voorrang: /mods enzovoort gaan eerst
       - traefik.http.services.info.loadbalancer.server.port=80
 
+  # ===== Dagboek (Trilium) =====
+  # Notitie-app met een ingebouwd dagboek: elke dag krijgt een eigen notitie.
+  # Heeft een eigen login. De notities staan in het volume diary-data.
+  diary:
+    image: triliumnext/trilium:v0.108.0
+    restart: unless-stopped
+    user: "1000:1000"   # draait niet als root
+    environment:
+      TRILIUM_NETWORK_TRUSTEDREVERSEPROXY: uniquelocal   # vertrouw Traefik (intern Docker-adres), zo ziet Trilium het echte IP van bezoekers
+    volumes:
+      - diary-data:/home/node/trilium-data
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.diary.rule=PathPrefix(`/diary`)
+      - traefik.http.routers.diary.middlewares=diary-slash,diary-strip
+      # Zelfde aanpak als /mods: eerst /diary -> /diary/, dan /diary eraf halen
+      - traefik.http.middlewares.diary-slash.redirectregex.regex=^.*/diary$$
+      - traefik.http.middlewares.diary-slash.redirectregex.replacement=/diary/
+      - traefik.http.middlewares.diary-strip.stripprefix.prefixes=/diary
+      - traefik.http.services.diary.loadbalancer.server.port=8080
+
   # ===== Mod Ledger (eigen app) =====
   # Gebouwd uit ./mods. Zit op twee netwerken: Traefik -> app -> database.
   mods:
@@ -93,3 +116,4 @@ networks:
 
 volumes:
   db-data:
+  diary-data:

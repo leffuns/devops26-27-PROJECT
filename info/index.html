@@ -34,6 +34,11 @@
             <td>Mod Ledger <span class="tech">eigen app · Node.js + PostgreSQL</span></td>
             <td>Hier hou ik mijn Skyrim-mods en hun laadvolgorde bij.</td>
           </tr>
+          <tr>
+            <td><a href="diary/">/diary/</a></td>
+            <td>Dagboek <span class="tech">Trilium Notes</span></td>
+            <td>Mijn dagboek: elke dag krijgt een eigen notitie. Alleen ik kan erin.</td>
+          </tr>
         </tbody>
       </table>
     </section>
@@ -49,8 +54,9 @@
         ▼
  Traefik  (localhost:80)    kiest de dienst op basis van het pad
         │
-        ├── /       →  info   (nginx)
-        └── /mods/  →  mods   (Node.js)  ──►  db  (PostgreSQL)
+        ├── /        →  info   (nginx)
+        ├── /diary/  →  diary  (Trilium)
+        └── /mods/   →  mods   (Node.js)  ──►  db  (PostgreSQL)
 </pre>
       <p>
         Er zijn twee Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
@@ -64,6 +70,7 @@
       <ul>
         <li>Traefik luistert alleen op localhost. Funnel is de enige weg naar binnen.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
+        <li>Het dagboek heeft een wachtwoord en draait niet als root.</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret.</li>
         <li>Het Traefik-dashboard is alleen bereikbaar op de pc zelf.</li>
         <li>Images hebben een vaste versie (zoals <code>postgres:17</code>), zodat er nooit ongemerkt een grote update binnenkomt.</li>
@@ -84,6 +91,6 @@
     </section>
   </main>
 
-  <footer>Bijgehouden door Angeles</footer>
+  <footer>Maintained by Angeles</footer>
 </body>
 </html>

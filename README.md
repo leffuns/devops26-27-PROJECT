@@ -21,6 +21,7 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 |---|---|
 | `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) |
 | `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) |
+| `/diary/` | Dagboek: Trilium Notes, met een eigen wachtwoord |
 
 Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
 
@@ -35,8 +36,10 @@ Vul eerst een wachtwoord in `.env` in. Open daarna <http://localhost/>.
 
 ## Publiek zetten (eenmalig, op de server)
 
-1. Installeer [Tailscale](https://tailscale.com/download) en log in. Zet in het Tailscale-menu *Run unattended* aan.
-2. In PowerShell:
+1. Open eerst <http://localhost/diary/> op de server en kies een wachtwoord voor het dagboek.
+   Zolang dat niet gebeurd is, kan iedereen die de pagina opent het wachtwoord kiezen.
+2. Installeer [Tailscale](https://tailscale.com/download) en log in. Zet in het Tailscale-menu *Run unattended* aan.
+3. In PowerShell:
 
    ```powershell
    tailscale funnel --bg 80
