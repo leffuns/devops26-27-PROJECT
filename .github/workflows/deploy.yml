@@ -21,6 +21,8 @@ jobs:
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           BASIC_AUTH_USERS: ${{ secrets.BASIC_AUTH_USERS }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_DIR: ${{ vars.BACKUP_DIR }}
 
       - name: Remove old images
         run: docker image prune -f

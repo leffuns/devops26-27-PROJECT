@@ -89,6 +89,17 @@
     </section>
 
     <section>
+      <h2>Backups</h2>
+      <ul>
+        <li>Om 2 uur 's nachts maakt <code>db-backup</code> een dump van de database met <code>pg_dump</code>.</li>
+        <li>Om 3 uur zet <code>backup</code> die dumps, het dagboek en de bestanden in één archief, versleuteld met GPG.</li>
+        <li>Het archief komt in een OneDrive-map: één kopie op de pc, één in de cloud. Zonder mijn passphrase kan niemand het openen.</li>
+        <li>Ik bewaar 7 dagen. De backup-container leest alles read-only en heeft geen netwerk.</li>
+        <li>Terugzetten heb ik getest: de database uit de backup had dezelfde 11 mods als het origineel.</li>
+      </ul>
+    </section>
+
+    <section>
       <h2>Uitrol</h2>
       <p>
         Bij elke push naar <code>main</code> start GitHub Actions een job op mijn eigen pc

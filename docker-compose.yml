@@ -166,6 +166,53 @@ services:
     networks:
       - backend
 
+  # ===== Backup van de database =====
+  # Elke nacht een dump van de database met pg_dump (veiliger dan de bestanden kopiëren terwijl ze in gebruik zijn).
+  # Bewaart zelf 7 dagen, 4 weken en 6 maanden.
+  db-backup:
+    image: prodrigestivill/postgres-backup-local:17-alpine
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: mods
+      POSTGRES_USER: mods
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing, see .env.example}
+      SCHEDULE: "0 2 * * *"   # elke nacht om 2 uur
+      TZ: Europe/Brussels
+    volumes:
+      - db-dumps:/backups
+    healthcheck:
+      interval: 30s   # het image test standaard maar om de 5 minuten: dan wacht de uitrol te lang
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend   # alleen bij de database, geen internet
+
+  # ===== Backup van alles, versleuteld =====
+  # Elke nacht om 3 uur: de database-dumps, het dagboek en de bestanden in één archief,
+  # versleuteld met GPG, naar BACKUP_DIR (bv. een OneDrive-map: zo staat er ook een kopie buiten de pc).
+  # Archieven ouder dan 7 dagen worden verwijderd.
+  backup:
+    image: offen/docker-volume-backup:v2.51.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: backup-%Y-%m-%dT%H-%M-%S.tar.gz
+      BACKUP_RETENTION_DAYS: "7"
+      GPG_PASSPHRASE: ${BACKUP_PASSPHRASE:?missing, see .env.example}
+      TZ: Europe/Brussels
+    volumes:
+      - db-dumps:/backup/db:ro   # ro: de backup kan niets aan de data veranderen
+      - diary-data:/backup/diary:ro
+      - files-data:/backup/files:ro
+      - ${BACKUP_DIR:?missing, see .env.example}:/archive   # hier komen de archieven
+    network_mode: none   # heeft geen netwerk nodig
+
 networks:
   proxy:
     name: proxy
@@ -178,3 +225,4 @@ volumes:
   db-data:
   diary-data:
   files-data:
+  db-dumps:

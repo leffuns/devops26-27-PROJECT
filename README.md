@@ -31,6 +31,51 @@ Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de 
 De Traefik-login is *basic auth*: de browser vraagt één keer gebruikersnaam en wachtwoord en onthoudt die voor de hele site.
 Het wachtwoord staat nergens in Git, alleen als bcrypt-hash in `.env` en in een GitHub-secret.
 
+## Backups
+
+| Wanneer | Wat |
+|---|---|
+| 02:00 | `db-backup` maakt een dump van de database (`pg_dump`). Bewaart 7 dagen, 4 weken en 6 maanden. |
+| 03:00 | `backup` zet de dumps, het dagboek en de bestanden in één archief, versleutelt het met GPG en schrijft het naar `BACKUP_DIR`. Archieven ouder dan 7 dagen worden verwijderd. |
+
+- `BACKUP_DIR` is op de server een OneDrive-map: zo staat er ook een kopie in de cloud, buiten de pc. Door de versleuteling kan niemand anders ze lezen.
+- Het dagboek maakt daarnaast elke dag zelf een veilige kopie van zijn database (map `backup/` in het volume), die zit ook in het archief.
+- De backup-container leest alles read-only en heeft geen netwerk.
+- Terugzetten is getest: zie [docs/bewijs/restore-test.md](docs/bewijs/restore-test.md).
+
+Meteen een backup maken:
+
+```powershell
+docker exec selfhosted-db-backup-1 /backup.sh
+docker exec selfhosted-backup-1 backup
+```
+
+### Terugzetten
+
+1. Ontsleutelen en uitpakken (vervang de map en de bestandsnaam):
+
+   ```powershell
+   $env:BACKUP_PASSPHRASE = "<passphrase>"
+   docker run --rm -e BACKUP_PASSPHRASE -v C:\pad\naar\backups:/in:ro -v ${PWD}\restore:/out alpine:3.22 sh -c 'apk add -q gnupg && echo $BACKUP_PASSPHRASE | gpg --batch --passphrase-fd 0 -d /in/backup-DATUM.tar.gz.gpg | tar -xz -C /out'
+   ```
+
+2. Database terugzetten (Mod Ledger even stoppen):
+
+   ```powershell
+   docker compose stop mods
+   docker cp restore\backup\db\last\mods-DATUM.sql.gz selfhosted-db-1:/tmp/dump.sql.gz
+   docker exec selfhosted-db-1 sh -c "dropdb -U mods mods && createdb -U mods mods && gunzip -c /tmp/dump.sql.gz | psql -q -U mods -d mods"
+   docker compose start mods
+   ```
+
+3. Dagboek of bestanden terugzetten (voorbeeld voor het dagboek):
+
+   ```powershell
+   docker compose stop diary
+   docker run --rm -v selfhosted_diary-data:/data -v ${PWD}\restore\backup\diary:/b:ro alpine:3.22 sh -c "rm -rf /data/* && cp -a /b/. /data/ && chown -R 1000:1000 /data"
+   docker compose start diary
+   ```
+
 ## Lokaal starten
 
 ```powershell
@@ -61,6 +106,6 @@ Dat gebeurt via een *self-hosted runner*: een programma van GitHub op mijn serve
 
 Eenmalig instellen op GitHub (Settings):
 
-1. **Secrets and variables → Actions**: secrets `POSTGRES_PASSWORD` en `BASIC_AUTH_USERS` (dezelfde waarden als in `.env`, zonder aanhalingstekens).
+1. **Secrets and variables → Actions**: secrets `POSTGRES_PASSWORD`, `BASIC_AUTH_USERS` en `BACKUP_PASSPHRASE` (dezelfde waarden als in `.env`, zonder aanhalingstekens), en de variable `BACKUP_DIR` (bv. `C:/Users/<naam>/OneDrive/selfhosted-backups`).
 2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.
