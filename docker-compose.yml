@@ -12,14 +12,14 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false   # alleen containers met traefik.enable=true
       - --providers.docker.network=proxy
+      - --providers.docker.endpoint=tcp://socket-proxy:2375   # via de socket-proxy, niet rechtstreeks
       - --entrypoints.web.address=:80
       - --api.dashboard=true
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro   # zo leest Traefik de labels van andere containers
     networks:
       - proxy
+      - socket
     labels:
       - traefik.enable=true
       # Login: Traefik vraagt gebruikersnaam + wachtwoord voor elke dienst met de middleware "login".
@@ -31,6 +31,19 @@ services:
       - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
       - traefik.http.middlewares.dashboard-slash.redirectregex.regex=^.*/dashboard$$
       - traefik.http.middlewares.dashboard-slash.redirectregex.replacement=/dashboard/
+
+  # ===== Socket-proxy =====
+  # Traefik moet de labels van containers kunnen lezen. Rechtstreeks aan docker.sock
+  # zou Traefik alles mogen (ook containers starten). Deze proxy laat alleen lezen door.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1   # containers bekijken mag, al de rest is standaard verboden
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket
 
   # ===== Infopagina =====
   # Statische pagina die mijn setup uitlegt. nginx toont gewoon de bestanden uit ./info.
@@ -122,6 +135,8 @@ networks:
     name: proxy
   backend:
     internal: true   # geen verbinding met internet
+  socket:
+    internal: true   # alleen Traefik en de socket-proxy
 
 volumes:
   db-data:

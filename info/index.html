@@ -66,9 +66,10 @@
         └── /mods/       →  mods       (Node.js)  ──►  db  (PostgreSQL)
 </pre>
       <p>
-        Er zijn twee Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
+        Er zijn drie Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
         Op <code>backend</code> zitten alleen de app en zijn database. Dat netwerk is <em>internal</em>:
         geen verbinding met het internet, en Traefik kan er niet bij.
+        Op <code>socket</code> (ook internal) zitten alleen Traefik en de socket-proxy.
       </p>
     </section>
 
@@ -76,6 +77,7 @@
       <h2>Veiligheid</h2>
       <ul>
         <li>Traefik luistert alleen op localhost. Funnel is de enige weg naar binnen.</li>
+        <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
         <li>Mod Ledger en het dashboard zitten achter een login in Traefik (<em>basic auth</em>). Zonder wachtwoord komt een verzoek niet eens bij de app.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
