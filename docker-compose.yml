@@ -27,7 +27,7 @@ services:
       - traefik.enable=true
       # Login: Traefik vraagt gebruikersnaam + wachtwoord voor elke dienst met de middleware "login".
       # De wachtwoord-hash komt uit .env (lokaal) of uit een GitHub-secret (bij de uitrol), nooit uit Git.
-      - traefik.http.middlewares.login.basicauth.users=${BASIC_AUTH_USERS}
+      - traefik.http.middlewares.login.basicauth.users=${BASIC_AUTH_USERS:?ontbreekt, zie .env.example}
       # Dashboard op /dashboard/ (de pagina gebruikt ook /api), achter de login
       - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
       - traefik.http.routers.dashboard.service=api@internal
@@ -95,7 +95,7 @@ services:
       PGHOST: db
       PGDATABASE: mods
       PGUSER: mods
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?ontbreekt, zie .env.example}
     depends_on:
       db:
         condition: service_healthy
@@ -122,7 +122,7 @@ services:
     environment:
       POSTGRES_DB: mods
       POSTGRES_USER: mods
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ontbreekt, zie .env.example}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
