@@ -15,21 +15,33 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 ```
 
 - **Tailscale Funnel** maakt mijn pc thuis publiek bereikbaar via HTTPS, met een certificaat van Tailscale. Op mijn router staat geen enkele poort open.
-- **Traefik** luistert alleen op localhost, verdeelt het verkeer op basis van het pad en vraagt een login waar nodig.
+- **Traefik** luistert alleen op localhost, verdeelt het verkeer op basis van het pad en stuurt bezoekers zonder login naar Authelia.
 
 ## Diensten
 
 | Pad | Dienst | Login |
 |---|---|---|
 | `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) | open |
-| `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Traefik |
+| `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Authelia |
 | `/diary/` | Dagboek: Trilium Notes | eigen login van Trilium |
-| `/files/` | Bestanden: FileBrowser Quantum (foto's van mijn gsm, saves, mod-archieven), instellingen in [filebrowser/](filebrowser/) | Traefik |
+| `/files/` | Bestanden: FileBrowser Quantum (foto's van mijn gsm, saves, mod-archieven), instellingen in [filebrowser/](filebrowser/) | Authelia |
+| `/auth/` | Login: Authelia, één loginpagina voor `/mods/` en `/files/`, instellingen in [authelia/](authelia/) | open |
 
 Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
 
-De Traefik-login is *basic auth*: de browser vraagt één keer gebruikersnaam en wachtwoord en onthoudt die voor de hele site.
-Het wachtwoord staat nergens in Git, alleen als bcrypt-hash in `.env` en in een GitHub-secret.
+### Login
+
+- Traefik vraagt bij elk verzoek naar `/mods/` of `/files/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
+- Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd.
+- Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.
+- Authelia werkt alleen via HTTPS op het publieke adres (`PUBLIC_HOST`). Op `http://localhost` werken `/mods/` en `/files/` dus niet, de andere paden wel.
+- Het dagboek heeft zijn eigen login. Trilium raadt af om er nog een login voor te zetten.
+
+Wachtwoord veranderen: maak een nieuwe hash, zet die in `.env` (en in het GitHub-secret `LOGIN_PASSWORD_HASH`) en rol opnieuw uit.
+
+```powershell
+docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argon2
+```
 
 ## Backups
 
@@ -98,6 +110,7 @@ Vul eerst de waarden in `.env` in (uitleg staat erbij). Open daarna <http://loca
 
    De eerste keer toont dit een link om HTTPS en Funnel aan te zetten voor je Tailscale-netwerk.
    Daarna blijft Funnel aan, ook na een herstart. `tailscale funnel status` toont het publieke adres.
+4. Zet dat adres (zonder `https://`) als `PUBLIC_HOST` in `.env` en in de GitHub-variable `PUBLIC_HOST`: Authelia zet zijn login-cookie op dat adres.
 
 ## Automatisch uitrollen
 
@@ -106,6 +119,8 @@ Dat gebeurt via een *self-hosted runner*: een programma van GitHub op mijn serve
 
 Eenmalig instellen op GitHub (Settings):
 
-1. **Secrets and variables → Actions**: secrets `POSTGRES_PASSWORD`, `BASIC_AUTH_USERS` en `BACKUP_PASSPHRASE` (dezelfde waarden als in `.env`, zonder aanhalingstekens), en de variable `BACKUP_DIR` (bv. `C:/Users/<naam>/OneDrive/selfhosted-backups`).
+1. **Secrets and variables → Actions** (dezelfde waarden als in `.env`, zonder aanhalingstekens):
+   - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
+   - variables: `BACKUP_DIR` (bv. `C:/Users/<naam>/OneDrive/selfhosted-backups`) en `PUBLIC_HOST` (bv. `angeles.tail152d30.ts.net`)
 2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.

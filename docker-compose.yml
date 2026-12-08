@@ -87,7 +87,7 @@ services:
 
   # ===== Bestanden (FileBrowser Quantum) =====
   # Bestanden uploaden en downloaden via de browser: foto's van mijn gsm, Skyrim-saves, mod-archieven.
-  # Geen eigen login: net als Mod Ledger zit het achter de login van Traefik.
+  # Geen eigen login: net als Mod Ledger zit het achter Authelia.
   files:
     image: gtstef/filebrowser:2.1.0-stable-slim
     restart: unless-stopped
@@ -135,8 +135,6 @@ services:
       - traefik.enable=true
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
       - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
-      # Login (basic auth). De wachtwoord-hash komt uit .env of uit een GitHub-secret, nooit uit Git.
-      - traefik.http.middlewares.login.basicauth.users=${BASIC_AUTH_USERS:?missing, see .env.example}
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
       # Zonder http/https erin, zodat de browser bij HTTPS blijft.
       - traefik.http.middlewares.mods-slash.redirectregex.regex=^.*/mods$$
@@ -144,6 +142,38 @@ services:
       # /mods eraf halen: de app zelf denkt dat hij op / staat
       - traefik.http.middlewares.mods-strip.stripprefix.prefixes=/mods
       - traefik.http.services.mods.loadbalancer.server.port=3000
+
+  # ===== Login (Authelia) =====
+  # Eén loginpagina op /auth/ voor /mods/ en /files/. Traefik vraagt bij elk verzoek aan Authelia
+  # of de bezoeker ingelogd is. Zo niet, dan gaat hij eerst naar de loginpagina.
+  authelia:
+    image: authelia/authelia:4.39.28
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: 1000   # start als root om /config klaar te zetten, draait daarna als gebruiker 1000
+      PGID: 1000
+      X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
+      X_AUTHELIA_CONFIG_FILTERS: template   # vult {{ env "PUBLIC_HOST" }} in de instellingen in
+      PUBLIC_HOST: ${PUBLIC_HOST:?missing, see .env.example}
+      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?missing, see .env.example}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:?missing, see .env.example}
+    volumes:
+      - ./authelia/configuration.yml:/etc/authelia/configuration.yml:ro   # instellingen
+      - authelia-data:/config   # eigen database (o.a. mislukte logins)
+    configs:
+      - source: authelia-users
+        target: /etc/authelia/users.yml
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.auth.rule=PathPrefix(`/auth`)
+      - traefik.http.services.auth.loadbalancer.server.port=9091
+      # Middleware "login" (gebruikt door /mods en /files): vraag Authelia of de bezoeker ingelogd is
+      - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
+      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true   # geef door dat de bezoeker via HTTPS kwam
 
   # ===== Database van Mod Ledger =====
   # Geen poorten en geen labels: niet bereikbaar van buitenaf.
@@ -226,3 +256,13 @@ volumes:
   diary-data:
   files-data:
   db-dumps:
+  authelia-data:
+
+configs:
+  # Gebruikerslijst van Authelia. De wachtwoord-hash komt uit .env of uit een GitHub-secret, nooit uit Git.
+  authelia-users:
+    content: |
+      users:
+        angeles:
+          displayname: 'Angeles'
+          password: '${LOGIN_PASSWORD_HASH:?missing, see .env.example}'

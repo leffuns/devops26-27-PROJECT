@@ -1,0 +1,36 @@
+# Instellingen van Authelia: de loginpagina voor /mods/ en /files/.
+# Hier staan geen geheimen in: die komen uit .env (zie docker-compose.yml).
+# {{ env "PUBLIC_HOST" }} wordt bij het starten vervangen door het adres uit .env.
+
+server:
+  address: 'tcp://:9091/auth'   # draait onder /auth, achter Traefik
+
+authentication_backend:
+  file:
+    path: '/etc/authelia/users.yml'   # gemaakt door docker compose, met de wachtwoord-hash uit .env
+  password_reset:
+    disable: true   # geen "wachtwoord vergeten": er is geen mailserver
+
+access_control:
+  default_policy: 'deny'   # standaard: weigeren
+  rules:
+    - domain: '{{ env "PUBLIC_HOST" }}'
+      policy: 'one_factor'   # mijn eigen adres: eerst inloggen met wachtwoord
+
+session:
+  cookies:
+    - domain: '{{ env "PUBLIC_HOST" }}'
+      authelia_url: 'https://{{ env "PUBLIC_HOST" }}/auth'
+
+regulation:   # 3 foute wachtwoorden binnen 2 minuten = 5 minuten geblokkeerd
+  max_retries: 3
+  find_time: '2m'
+  ban_time: '5m'
+
+storage:
+  local:
+    path: '/config/db.sqlite3'   # in het volume authelia-data
+
+notifier:
+  filesystem:
+    filename: '/config/notification.txt'   # geen mail: berichten komen in een bestand

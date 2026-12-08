@@ -44,6 +44,11 @@
             <td>Bestanden <span class="tech">FileBrowser Quantum · login</span></td>
             <td>Foto's van mijn gsm naar mijn pc sturen, Skyrim-saves en mod-archieven bewaren.</td>
           </tr>
+          <tr>
+            <td><a href="auth/">/auth/</a></td>
+            <td>Login <span class="tech">Authelia</span></td>
+            <td>Eén loginpagina voor Mod Ledger en Bestanden. Na 3 foute wachtwoorden word je 5 minuten geblokkeerd.</td>
+          </tr>
         </tbody>
       </table>
     </section>
@@ -58,12 +63,13 @@
         │
         ▼
  Traefik  (localhost:80)    kiest de dienst op basis van het pad,
-        │                   en vraagt een login voor /mods/ en /files/
+        │                   en vraagt Authelia of je ingelogd bent voor /mods/ en /files/
         │
-        ├── /        →  info   (nginx)
-        ├── /diary/  →  diary  (Trilium)
-        ├── /files/  →  files  (FileBrowser Quantum)
-        └── /mods/   →  mods   (Node.js)  ──►  db  (PostgreSQL)
+        ├── /        →  info      (nginx)
+        ├── /auth/   →  authelia  (loginpagina)
+        ├── /diary/  →  diary     (Trilium)
+        ├── /files/  →  files     (FileBrowser Quantum)
+        └── /mods/   →  mods      (Node.js)  ──►  db  (PostgreSQL)
 </pre>
       <p>
         Er zijn drie Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
@@ -79,11 +85,12 @@
         <li>Traefik luistert alleen op localhost. Funnel is de enige weg naar binnen.</li>
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
-        <li>Mod Ledger en Bestanden zitten achter een login in Traefik (<em>basic auth</em>). Zonder wachtwoord komt een verzoek niet eens bij de app.</li>
+        <li>Mod Ledger en Bestanden zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
+        <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
         <li>Het Traefik-dashboard is niet publiek: het staat op een aparte poort die alleen op de pc zelf werkt.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
-        <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. De login staat er alleen als bcrypt-hash.</li>
+        <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. Van mijn wachtwoord staat er alleen een hash.</li>
         <li>Images hebben een vaste versie (zoals <code>postgres:17</code>), zodat er nooit ongemerkt een grote update binnenkomt.</li>
       </ul>
     </section>
