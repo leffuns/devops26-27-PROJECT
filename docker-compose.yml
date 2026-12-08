@@ -13,12 +13,30 @@ services:
       - --providers.docker.exposedbydefault=false   # alleen containers met traefik.enable=true
       - --providers.docker.network=proxy
       - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true   # dashboard op poort 8080, zonder login: daarom alleen localhost
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
+      - "127.0.0.1:8080:8080"   # Traefik-dashboard, alleen op de pc zelf
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro   # zo leest Traefik de labels van andere containers
     networks:
       - proxy
+
+  # ===== Infopagina =====
+  # Statische pagina die mijn setup uitlegt. nginx toont gewoon de bestanden uit ./info.
+  info:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    volumes:
+      - ./info:/usr/share/nginx/html:ro   # ro = read-only, nginx kan er niets aan veranderen
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.info.rule=PathPrefix(`/`)
+      - traefik.http.routers.info.priority=1   # laagste voorrang: /mods enzovoort gaan eerst
+      - traefik.http.services.info.loadbalancer.server.port=80
 
   # ===== Mod Ledger (eigen app) =====
   # Gebouwd uit ./mods. Zit op twee netwerken: Traefik -> app -> database.

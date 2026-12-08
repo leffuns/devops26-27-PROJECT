@@ -19,7 +19,10 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 
 | Pad | Dienst |
 |---|---|
+| `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) |
 | `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) |
+
+Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
 
 ## Lokaal starten
 
@@ -28,7 +31,7 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Vul eerst een wachtwoord in `.env` in. Open daarna <http://localhost/mods/>.
+Vul eerst een wachtwoord in `.env` in. Open daarna <http://localhost/>.
 
 ## Publiek zetten (eenmalig, op de server)
 

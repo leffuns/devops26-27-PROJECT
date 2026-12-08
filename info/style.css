@@ -1,0 +1,104 @@
+/* Zelfde kleuren als Mod Ledger */
+:root {
+  --bg: #07090c;
+  --text: #d8dde4;
+  --muted: #7d8996;
+  --line: #19222c;
+  --line-strong: #2b3a49;
+  --frost: #8fc3ea;
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --mono: Consolas, "Cascadia Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 56px 24px 40px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1, h2 {
+  font-family: var(--serif);
+  font-weight: normal;
+  color: #fff;
+}
+
+h1 { font-size: 2.4rem; margin: 0.2em 0 0.4em; }
+
+h2 {
+  font-size: 1.4rem;
+  margin: 2.4em 0 0.8em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lead { color: var(--muted); font-size: 1.1rem; }
+
+a { color: var(--frost); }
+
+code, pre { font-family: var(--mono); }
+
+code {
+  font-size: 0.9em;
+  color: var(--frost);
+}
+
+pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: #0b0f14;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+td:first-child { font-family: var(--mono); white-space: nowrap; }
+
+.tech {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+ul { padding-left: 1.2em; }
+li { margin: 0.3em 0; }
+
+footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}

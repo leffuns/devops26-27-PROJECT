@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mijn self-hosted setup · Angeles</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="kicker">Angeles · DevOps, AP Hogeschool 2026–2027</p>
+    <h1>Mijn self-hosted setup</h1>
+    <p class="lead">
+      Alles op deze site draait in Docker-containers op een pc die ik zelf beheer.
+      Op deze pagina leg ik uit wat er draait en hoe het in elkaar zit.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Diensten</h2>
+      <table>
+        <thead>
+          <tr><th>Pad</th><th>Wat</th><th>Waarom</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="./">/</a></td>
+            <td>Deze infopagina <span class="tech">nginx</span></td>
+            <td>Uitleg over mijn setup, voor wie hier terechtkomt.</td>
+          </tr>
+          <tr>
+            <td><a href="mods/">/mods/</a></td>
+            <td>Mod Ledger <span class="tech">eigen app · Node.js + PostgreSQL</span></td>
+            <td>Hier hou ik mijn Skyrim-mods en hun laadvolgorde bij.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Hoe het verkeer loopt</h2>
+<pre>
+ bezoeker op het internet
+        │  HTTPS
+        ▼
+ Tailscale Funnel           publiek adres + certificaat, thuis staat geen poort open
+        │
+        ▼
+ Traefik  (localhost:80)    kiest de dienst op basis van het pad
+        │
+        ├── /       →  info   (nginx)
+        └── /mods/  →  mods   (Node.js)  ──►  db  (PostgreSQL)
+</pre>
+      <p>
+        Er zijn twee Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
+        Op <code>backend</code> zitten alleen de app en zijn database. Dat netwerk is <em>internal</em>:
+        geen verbinding met het internet, en Traefik kan er niet bij.
+      </p>
+    </section>
+
+    <section>
+      <h2>Veiligheid</h2>
+      <ul>
+        <li>Traefik luistert alleen op localhost. Funnel is de enige weg naar binnen.</li>
+        <li>De database heeft geen poorten en geen route in Traefik.</li>
+        <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret.</li>
+        <li>Het Traefik-dashboard is alleen bereikbaar op de pc zelf.</li>
+        <li>Images hebben een vaste versie (zoals <code>postgres:17</code>), zodat er nooit ongemerkt een grote update binnenkomt.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Uitrol</h2>
+      <p>
+        Bij elke push naar <code>main</code> start GitHub Actions een job op mijn eigen pc
+        (een <em>self-hosted runner</em>). Die haalt de nieuwe code op en voert
+        <code>docker compose up -d --build</code> uit. Ik hoef dus niets met de hand te doen.
+      </p>
+      <p>
+        Alle configuratie en code staan op
+        <a href="https://github.com/leffuns/devops26-27-PROJECT">GitHub</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer>Bijgehouden door Angeles</footer>
+</body>
+</html>
