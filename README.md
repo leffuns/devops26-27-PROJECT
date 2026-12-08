@@ -6,6 +6,8 @@ Mijn eigen diensten draaien in Docker-containers op hardware die ik zelf beheer,
 
 Dit project wordt stap voor stap opgebouwd. De Git-historiek toont hoe het gegroeid is.
 
+**Repo:** <https://github.com/leffuns/devops26-27-PROJECT>: de volledige historiek staat onder *Commits*, elke automatische uitrol onder *Actions*.
+
 ## Hoe het verkeer loopt
 
 ```text
