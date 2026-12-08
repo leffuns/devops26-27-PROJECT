@@ -23,7 +23,7 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 | `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Traefik |
 | `/diary/` | Dagboek: Trilium Notes | eigen login van Trilium |
 
-Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>: alleen op de server zelf, ook met de Traefik-login.
+Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
 
 De Traefik-login is *basic auth*: de browser vraagt één keer gebruikersnaam en wachtwoord en onthoudt die voor de hele site.
 Het wachtwoord staat nergens in Git, alleen als bcrypt-hash in `.env` en in een GitHub-secret.

@@ -12,15 +12,15 @@ jobs:
     # De runner haalt zelf werk op bij GitHub, dus er hoeft geen poort open.
     runs-on: self-hosted
     steps:
-      - name: Code ophalen
+      - name: Check out code
         uses: actions/checkout@v5
 
       # --wait: wacht tot alles draait (en healthy is), anders faalt de pipeline
-      - name: Bouwen en herstarten
+      - name: Build and restart
         run: docker compose up -d --build --remove-orphans --wait
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           BASIC_AUTH_USERS: ${{ secrets.BASIC_AUTH_USERS }}
 
-      - name: Oude images opruimen
+      - name: Remove old images
         run: docker image prune -f

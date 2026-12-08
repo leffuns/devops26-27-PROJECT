@@ -74,7 +74,6 @@
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
         <li>Mod Ledger zit achter een login in Traefik (<em>basic auth</em>). Zonder wachtwoord komt een verzoek niet eens bij de app.</li>
-        <li>Wachtwoorden raden wordt afgeremd: max. 10 verzoeken per seconde per bezoeker.</li>
         <li>Het Traefik-dashboard is niet publiek: het staat op een aparte poort die alleen op de pc zelf werkt.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
