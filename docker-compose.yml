@@ -14,6 +14,9 @@ services:
       - --providers.docker.network=proxy
       - --providers.docker.endpoint=tcp://socket-proxy:2375   # via de socket-proxy, niet rechtstreeks
       - --entrypoints.web.address=:80
+      # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
+      # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= via deze pc).
+      - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
       - --api.dashboard=true
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
@@ -68,7 +71,7 @@ services:
     restart: unless-stopped
     user: "1000:1000"   # draait niet als root
     environment:
-      TRILIUM_NETWORK_TRUSTEDREVERSEPROXY: uniquelocal   # vertrouw Traefik (intern Docker-adres), zo ziet Trilium het echte IP van bezoekers
+      TRILIUM_NETWORK_TRUSTEDREVERSEPROXY: uniquelocal   # vertrouw Traefik: neem het IP van de bezoeker uit X-Forwarded-For
     volumes:
       - diary-data:/home/node/trilium-data
     networks:
