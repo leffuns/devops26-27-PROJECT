@@ -13,17 +13,19 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 ```
 
 - **Tailscale Funnel** maakt mijn pc thuis publiek bereikbaar via HTTPS, met een certificaat van Tailscale. Op mijn router staat geen enkele poort open.
-- **Traefik** luistert alleen op localhost en verdeelt het verkeer op basis van het pad.
+- **Traefik** luistert alleen op localhost, verdeelt het verkeer op basis van het pad en vraagt een login waar nodig.
 
 ## Diensten
 
-| Pad | Dienst |
-|---|---|
-| `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) |
-| `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) |
-| `/diary/` | Dagboek: Trilium Notes, met een eigen wachtwoord |
+| Pad | Dienst | Login |
+|---|---|---|
+| `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) | open |
+| `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Traefik |
+| `/diary/` | Dagboek: Trilium Notes | eigen login van Trilium |
+| `/dashboard/` | Dashboard van Traefik: alle routes en middlewares | Traefik |
 
-Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
+De Traefik-login is *basic auth*: de browser vraagt één keer gebruikersnaam en wachtwoord en onthoudt die voor de hele site.
+Het wachtwoord staat nergens in Git, alleen als bcrypt-hash in `.env` en in een GitHub-secret.
 
 ## Lokaal starten
 
@@ -32,7 +34,7 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Vul eerst een wachtwoord in `.env` in. Open daarna <http://localhost/>.
+Vul eerst de waarden in `.env` in (uitleg staat erbij). Open daarna <http://localhost/>.
 
 ## Publiek zetten (eenmalig, op de server)
 
@@ -55,6 +57,6 @@ Dat gebeurt via een *self-hosted runner*: een programma van GitHub op mijn serve
 
 Eenmalig instellen op GitHub (Settings):
 
-1. **Secrets and variables → Actions**: secret `POSTGRES_PASSWORD`.
+1. **Secrets and variables → Actions**: secrets `POSTGRES_PASSWORD` en `BASIC_AUTH_USERS` (dezelfde waarden als in `.env`, zonder aanhalingstekens).
 2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.

@@ -14,14 +14,23 @@ services:
       - --providers.docker.network=proxy
       - --entrypoints.web.address=:80
       - --api.dashboard=true
-      - --api.insecure=true   # dashboard op poort 8080, zonder login: daarom alleen localhost
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
-      - "127.0.0.1:8080:8080"   # Traefik-dashboard, alleen op de pc zelf
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro   # zo leest Traefik de labels van andere containers
     networks:
       - proxy
+    labels:
+      - traefik.enable=true
+      # Login: Traefik vraagt gebruikersnaam + wachtwoord voor elke dienst met de middleware "login".
+      # De wachtwoord-hash komt uit .env (lokaal) of uit een GitHub-secret (bij de uitrol), nooit uit Git.
+      - traefik.http.middlewares.login.basicauth.users=${BASIC_AUTH_USERS}
+      # Dashboard op /dashboard/ (de pagina gebruikt ook /api), achter de login
+      - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
+      - traefik.http.routers.dashboard.service=api@internal
+      - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
+      - traefik.http.middlewares.dashboard-slash.redirectregex.regex=^.*/dashboard$$
+      - traefik.http.middlewares.dashboard-slash.redirectregex.replacement=/dashboard/
 
   # ===== Infopagina =====
   # Statische pagina die mijn setup uitlegt. nginx toont gewoon de bestanden uit ./info.
@@ -80,7 +89,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
-      - traefik.http.routers.mods.middlewares=mods-slash,mods-strip
+      - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
       # Zonder http/https erin, zodat de browser bij HTTPS blijft.
       - traefik.http.middlewares.mods-slash.redirectregex.regex=^.*/mods$$

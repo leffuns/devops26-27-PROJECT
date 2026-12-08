@@ -20,6 +20,7 @@ jobs:
         run: docker compose up -d --build --remove-orphans --wait
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          BASIC_AUTH_USERS: ${{ secrets.BASIC_AUTH_USERS }}
 
       - name: Oude images opruimen
         run: docker image prune -f
