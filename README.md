@@ -24,6 +24,7 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 | `/` | Infopagina: statische uitleg over deze setup (nginx, bestanden in [info/](info/)) | open |
 | `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Traefik |
 | `/diary/` | Dagboek: Trilium Notes | eigen login van Trilium |
+| `/files/` | Bestanden: FileBrowser Quantum (foto's van mijn gsm, saves, mod-archieven), instellingen in [filebrowser/](filebrowser/) | Traefik |
 
 Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
 

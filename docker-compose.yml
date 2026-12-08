@@ -85,6 +85,29 @@ services:
       - traefik.http.middlewares.diary-strip.stripprefix.prefixes=/diary
       - traefik.http.services.diary.loadbalancer.server.port=8080
 
+  # ===== Bestanden (FileBrowser Quantum) =====
+  # Bestanden uploaden en downloaden via de browser: foto's van mijn gsm, Skyrim-saves, mod-archieven.
+  # Geen eigen login: net als Mod Ledger zit het achter de login van Traefik.
+  files:
+    image: gtstef/filebrowser:2.1.0-stable-slim
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    # Maak eerst de map voor de bestanden aan (bestaat niet in een nieuw volume), start dan File Browser
+    entrypoint: ["sh", "-c", "mkdir -p data/files && exec ./filebrowser"]
+    environment:
+      FILEBROWSER_CONFIG: /config/config.yaml
+    volumes:
+      - ./filebrowser:/config:ro   # instellingen (filebrowser/config.yaml)
+      - files-data:/home/filebrowser/data   # de bestanden + de database van File Browser
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.files.rule=PathPrefix(`/files`)
+      - traefik.http.routers.files.middlewares=login
+      - traefik.http.services.files.loadbalancer.server.port=80
+
   # ===== Mod Ledger (eigen app) =====
   # Gebouwd uit ./mods. Zit op twee netwerken: Traefik -> app -> database.
   mods:
@@ -154,3 +177,4 @@ networks:
 volumes:
   db-data:
   diary-data:
+  files-data:

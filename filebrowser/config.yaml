@@ -1,0 +1,13 @@
+# Instellingen van FileBrowser Quantum (volledige lijst: zie de documentatie van het project)
+http:
+  port: 80
+  baseURL: "/files"   # draait onder /files, achter Traefik
+
+server:
+  sources:
+    - path: "/home/filebrowser/data/files"   # map in het volume files-data
+      name: "Bestanden"
+
+auth:
+  methods:
+    noauth: true   # geen eigen login: Traefik vraagt het wachtwoord
