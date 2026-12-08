@@ -17,9 +17,12 @@ services:
       # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
       # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= via deze pc).
       - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
+      - --entrypoints.web.asDefault=true   # diensten zonder eigen ingang gebruiken alleen :80
+      - --entrypoints.dashboard.address=:8080   # aparte ingang voor het dashboard
       - --api.dashboard=true
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
+      - "127.0.0.1:8080:8080"   # dashboard: Funnel stuurt alleen naar :80, dus dit blijft op de pc
     networks:
       - proxy
       - socket
@@ -28,7 +31,12 @@ services:
       # Login: Traefik vraagt gebruikersnaam + wachtwoord voor elke dienst met de middleware "login".
       # De wachtwoord-hash komt uit .env (lokaal) of uit een GitHub-secret (bij de uitrol), nooit uit Git.
       - traefik.http.middlewares.login.basicauth.users=${BASIC_AUTH_USERS:?ontbreekt, zie .env.example}
-      # Dashboard op /dashboard/ (de pagina gebruikt ook /api), achter de login
+      # Rem op wachtwoorden raden: gemiddeld 10 verzoeken per seconde per bezoeker, pieken tot 50
+      - traefik.http.middlewares.ratelimit.ratelimit.average=10
+      - traefik.http.middlewares.ratelimit.ratelimit.burst=50
+      - traefik.http.middlewares.ratelimit.ratelimit.sourcecriterion.ipstrategy.excludedips=172.16.0.0/12   # tel per echt IP, niet per Docker-adres
+      # Dashboard op http://localhost:8080/dashboard/ (de pagina gebruikt ook /api), achter de login
+      - traefik.http.routers.dashboard.entrypoints=dashboard
       - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
       - traefik.http.routers.dashboard.service=api@internal
       - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
@@ -105,7 +113,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
-      - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
+      - traefik.http.routers.mods.middlewares=ratelimit,login,mods-slash,mods-strip   # rem + login eerst: niemand komt erin zonder wachtwoord
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
       # Zonder http/https erin, zodat de browser bij HTTPS blijft.
       - traefik.http.middlewares.mods-slash.redirectregex.regex=^.*/mods$$
