@@ -77,6 +77,7 @@
         <li>Wachtwoorden raden wordt afgeremd: max. 10 verzoeken per seconde per bezoeker.</li>
         <li>Het Traefik-dashboard is niet publiek: het staat op een aparte poort die alleen op de pc zelf werkt.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
+        <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. De login staat er alleen als bcrypt-hash.</li>
         <li>Images hebben een vaste versie (zoals <code>postgres:17</code>), zodat er nooit ongemerkt een grote update binnenkomt.</li>
       </ul>

@@ -8,6 +8,8 @@ services:
   traefik:
     image: traefik:v3.6
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true   # een proces in de container kan zichzelf geen extra rechten geven
     command:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false   # alleen containers met traefik.enable=true
@@ -49,6 +51,8 @@ services:
   socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
       CONTAINERS: 1   # containers bekijken mag, al de rest is standaard verboden
     volumes:
@@ -61,6 +65,8 @@ services:
   info:
     image: nginx:1.30-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ./info:/usr/share/nginx/html:ro   # ro = read-only, nginx kan er niets aan veranderen
     networks:
@@ -77,6 +83,8 @@ services:
   diary:
     image: triliumnext/trilium:v0.108.0
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     user: "1000:1000"   # draait niet als root
     environment:
       TRILIUM_NETWORK_TRUSTEDREVERSEPROXY: uniquelocal   # vertrouw Traefik: neem het IP van de bezoeker uit X-Forwarded-For
@@ -99,6 +107,8 @@ services:
   mods:
     build: ./mods
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
       PGHOST: db
       PGDATABASE: mods
@@ -107,6 +117,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]   # /health test ook de database
+      interval: 10s
+      timeout: 3s
+      retries: 3
     networks:
       - proxy
       - backend
@@ -127,6 +142,8 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: mods
       POSTGRES_USER: mods
