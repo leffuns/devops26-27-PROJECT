@@ -80,7 +80,7 @@ services:
       - traefik.http.routers.diary.rule=PathPrefix(`/diary`)
       - traefik.http.routers.diary.middlewares=diary-slash,diary-strip
       # Zelfde aanpak als /mods: eerst /diary -> /diary/, dan /diary eraf halen
-      - traefik.http.middlewares.diary-slash.redirectregex.regex=^.*/diary$$
+      - traefik.http.middlewares.diary-slash.redirectregex.regex=^https?://[^/]+/diary$$
       - traefik.http.middlewares.diary-slash.redirectregex.replacement=/diary/
       - traefik.http.middlewares.diary-strip.stripprefix.prefixes=/diary
       - traefik.http.services.diary.loadbalancer.server.port=8080
@@ -136,8 +136,9 @@ services:
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
       - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
-      # Zonder http/https erin, zodat de browser bij HTTPS blijft.
-      - traefik.http.middlewares.mods-slash.redirectregex.regex=^.*/mods$$
+      # De regex krijgt de volledige URL (http://adres/pad): alleen als het pad precies /mods is,
+      # niet /mods/api/mods (een nieuwe mod toevoegen). Zonder http/https erin, zodat de browser bij HTTPS blijft.
+      - traefik.http.middlewares.mods-slash.redirectregex.regex=^https?://[^/]+/mods$$
       - traefik.http.middlewares.mods-slash.redirectregex.replacement=/mods/
       # /mods eraf halen: de app zelf denkt dat hij op / staat
       - traefik.http.middlewares.mods-strip.stripprefix.prefixes=/mods
