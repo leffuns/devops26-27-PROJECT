@@ -53,7 +53,8 @@ docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argo
 | 02:00 | `db-backup` maakt een dump van de database (`pg_dump`). Bewaart 7 dagen, 4 weken en 6 maanden. |
 | 03:00 | `backup` zet de dumps, het dagboek, de bestanden en de reiskaart in één archief, versleutelt het met GPG en schrijft het naar `BACKUP_DIR`. Archieven ouder dan 7 dagen worden verwijderd. |
 
-- `BACKUP_DIR` is op de server een OneDrive-map: zo staat er ook een kopie in de cloud, buiten de pc. Door de versleuteling kan niemand anders ze lezen.
+- `BACKUP_DIR` is een map op de server (`C:/selfhosted-backups`). Dat beschermt tegen fouten: iets per ongeluk gewist, een update die de database kapotmaakt.
+- Tegen een kapotte of gestolen laptop helpt alleen een kopie ergens anders: zet `BACKUP_DIR` op een OneDrive-map, of kopieer de map naar een USB-stick. Door de versleuteling kan niemand anders de archieven lezen.
 - Het dagboek maakt daarnaast elke dag zelf een veilige kopie van zijn database (map `backup/` in het volume), die zit ook in het archief.
 - De backup-container leest alles read-only en heeft geen netwerk.
 - Terugzetten is getest: zie [docs/bewijs/restore-test.md](docs/bewijs/restore-test.md).
@@ -124,6 +125,6 @@ Eenmalig instellen op GitHub (Settings):
 
 1. **Secrets and variables → Actions** (dezelfde waarden als in `.env`, zonder aanhalingstekens):
    - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
-   - variables: `BACKUP_DIR` (bv. `C:/Users/<naam>/OneDrive/selfhosted-backups`) en `PUBLIC_HOST` (bv. `angeles.tail152d30.ts.net`)
+   - variables: `BACKUP_DIR` (bv. `C:/selfhosted-backups`) en `PUBLIC_HOST` (bv. `angeles.tail152d30.ts.net`)
 2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.

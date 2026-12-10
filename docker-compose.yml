@@ -268,7 +268,7 @@ services:
 
   # ===== Backup van alles, versleuteld =====
   # Elke nacht om 3 uur: de database-dumps, het dagboek, de bestanden en de reiskaart in één archief,
-  # versleuteld met GPG, naar BACKUP_DIR (bv. een OneDrive-map: zo staat er ook een kopie buiten de pc).
+  # versleuteld met GPG, naar BACKUP_DIR (een map op de server; een OneDrive-map geeft er ook een kopie buiten de pc bij).
   # Archieven ouder dan 7 dagen worden verwijderd.
   backup:
     image: offen/docker-volume-backup:v2.51.0
