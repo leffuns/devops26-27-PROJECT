@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090c">
+  <meta name="description" content="A world map of the places Angeles has been.">
+  <title>Places I've been · Angeles</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- defer: de pagina wordt eerst getoond, de scripts lopen daarna in deze volgorde -->
+  <script defer src="vendor/leaflet-1.9.4/leaflet.js"></script>
+  <script defer src="vendor/leaflet.heat-0.2.0/leaflet-heat.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Places I've been</h1>
+      <p class="stats" id="stats">Loading…</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Map view">
+      <button type="button" data-view="heat" aria-pressed="true">Heatmap</button>
+      <button type="button" data-view="countries" aria-pressed="false">Countries</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div id="map" class="map" role="img" aria-label="World map of the places I've been"></div>
+
+    <aside class="panel">
+      <form id="add" class="add" hidden>
+        <label for="search">Add a city</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. Osaka">
+        <ul id="results" class="results"></ul>
+        <p class="hint">Set the number of days per city: the heat grows with it.
+          In the <em>Countries</em> view, click a country to mark it without a city.</p>
+      </form>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <h2>Cities</h2>
+      <ol id="places" class="places"></ol>
+      <p id="empty" class="muted" hidden>No cities yet.</p>
+
+      <div id="extra" hidden>
+        <h2>Also visited</h2>
+        <ul id="countries" class="chips"></ul>
+      </div>
+
+      <p class="mode"><a id="mode" href="edit">Edit</a></p>
+    </aside>
+  </main>
+
+  <footer>
+    Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a> ·
+    Cities: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) ·
+    <a href="https://leafletjs.com/">Leaflet</a> ·
+    Maintained by Angeles
+  </footer>
+</body>
+</html>

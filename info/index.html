@@ -54,6 +54,11 @@
             <td>Traefik-dashboard <span class="tech">Traefik · login</span></td>
             <td>Toont alle routes en diensten van Traefik, zodat ik kan zien of alles goed staat.</td>
           </tr>
+          <tr>
+            <td><a href="travel/">/travel/</a></td>
+            <td>Reiskaart <span class="tech">eigen app · Node.js + Leaflet</span></td>
+            <td>Een heatmap van de steden waar ik geweest ben, en de landen in kleur. Iedereen mag kijken, alleen ik kan bewerken.</td>
+          </tr>
         </tbody>
       </table>
     </section>
@@ -75,7 +80,8 @@
         ├── /dashboard/  →  Traefik zelf
         ├── /diary/      →  diary     (Trilium)
         ├── /files/      →  files     (FileBrowser Quantum)
-        └── /mods/       →  mods      (Node.js)  ──►  db  (PostgreSQL)
+        ├── /mods/       →  mods      (Node.js)  ──►  db  (PostgreSQL)
+        └── /travel/     →  travel    (Node.js, bewerken via Authelia)
 </pre>
       <p>
         Er zijn drie Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
@@ -105,7 +111,7 @@
       <h2>Backups</h2>
       <ul>
         <li>Om 2 uur 's nachts maakt <code>db-backup</code> een dump van de database met <code>pg_dump</code>.</li>
-        <li>Om 3 uur zet <code>backup</code> die dumps, het dagboek en de bestanden in één archief, versleuteld met GPG.</li>
+        <li>Om 3 uur zet <code>backup</code> die dumps, het dagboek, de bestanden en de reiskaart in één archief, versleuteld met GPG.</li>
         <li>Het archief komt in een OneDrive-map: één kopie op de pc, één in de cloud. Zonder mijn passphrase kan niemand het openen.</li>
         <li>Ik bewaar 7 dagen. De backup-container leest alles read-only en heeft geen netwerk.</li>
         <li>Terugzetten heb ik getest: de database uit de backup had dezelfde 11 mods als het origineel.</li>

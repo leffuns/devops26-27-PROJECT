@@ -27,12 +27,14 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 | `/files/` | Bestanden: FileBrowser Quantum (foto's van mijn gsm, saves, mod-archieven), instellingen in [filebrowser/](filebrowser/) | Authelia |
 | `/auth/` | Login: Authelia, één loginpagina voor `/mods/`, `/files/` en `/dashboard/`, instellingen in [authelia/](authelia/) | open |
 | `/dashboard/` | Traefik-dashboard: alle routes, middlewares en diensten (alleen bekijken) | Authelia |
+| `/travel/` | Reiskaart: eigen app, wereldkaart met een heatmap van de steden waar ik geweest ben en de landen in kleur (code in [travel/](travel/)) | bekijken open, bewerken op `/travel/edit` via Authelia |
 
 Op de server zelf staat het dashboard ook zonder login op <http://localhost:8080/dashboard/>, als reserve voor als de login zelf stuk is.
 
 ### Login
 
 - Traefik vraagt bij elk verzoek naar `/mods/`, `/files/` of `/dashboard/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
+- Bij de reiskaart mag iedereen kijken. `/travel/edit` en elk verzoek dat iets verandert (alles behalve GET) gaan langs Authelia. De app zelf heeft dus geen login-code.
 - Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd.
 - Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.
 - Authelia werkt alleen via HTTPS op het publieke adres (`PUBLIC_HOST`). Op `http://localhost` werken `/mods/` en `/files/` dus niet, de andere paden wel.
@@ -49,7 +51,7 @@ docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argo
 | Wanneer | Wat |
 |---|---|
 | 02:00 | `db-backup` maakt een dump van de database (`pg_dump`). Bewaart 7 dagen, 4 weken en 6 maanden. |
-| 03:00 | `backup` zet de dumps, het dagboek en de bestanden in één archief, versleutelt het met GPG en schrijft het naar `BACKUP_DIR`. Archieven ouder dan 7 dagen worden verwijderd. |
+| 03:00 | `backup` zet de dumps, het dagboek, de bestanden en de reiskaart in één archief, versleutelt het met GPG en schrijft het naar `BACKUP_DIR`. Archieven ouder dan 7 dagen worden verwijderd. |
 
 - `BACKUP_DIR` is op de server een OneDrive-map: zo staat er ook een kopie in de cloud, buiten de pc. Door de versleuteling kan niemand anders ze lezen.
 - Het dagboek maakt daarnaast elke dag zelf een veilige kopie van zijn database (map `backup/` in het volume), die zit ook in het archief.

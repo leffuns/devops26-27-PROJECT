@@ -1,0 +1,17 @@
+{
+  "name": "travel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Travel map: heatmap of the cities I've been to, and the countries in colour",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
