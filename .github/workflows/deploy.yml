@@ -6,6 +6,12 @@ on:
     branches: [main]
   workflow_dispatch:   # ook manueel te starten via het tabblad Actions
 
+# Nooit twee uitrollen tegelijk. Wachten er meerdere, dan wordt alleen de nieuwste uitgerold.
+# Een uitrol die al bezig is, wordt niet halverwege afgebroken.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     # Draait op mijn eigen server (self-hosted runner), niet bij GitHub.
