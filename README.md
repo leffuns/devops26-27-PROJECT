@@ -25,13 +25,14 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 | `/mods/` | Mod Ledger: eigen app om mijn Skyrim-mods bij te houden (met PostgreSQL) | Authelia |
 | `/diary/` | Dagboek: Trilium Notes | eigen login van Trilium |
 | `/files/` | Bestanden: FileBrowser Quantum (foto's van mijn gsm, saves, mod-archieven), instellingen in [filebrowser/](filebrowser/) | Authelia |
-| `/auth/` | Login: Authelia, één loginpagina voor `/mods/` en `/files/`, instellingen in [authelia/](authelia/) | open |
+| `/auth/` | Login: Authelia, één loginpagina voor `/mods/`, `/files/` en `/dashboard/`, instellingen in [authelia/](authelia/) | open |
+| `/dashboard/` | Traefik-dashboard: alle routes, middlewares en diensten (alleen bekijken) | Authelia |
 
-Het Traefik-dashboard staat op <http://localhost:8080/dashboard/>, alleen op de server zelf.
+Op de server zelf staat het dashboard ook zonder login op <http://localhost:8080/dashboard/>, als reserve voor als de login zelf stuk is.
 
 ### Login
 
-- Traefik vraagt bij elk verzoek naar `/mods/` of `/files/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
+- Traefik vraagt bij elk verzoek naar `/mods/`, `/files/` of `/dashboard/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
 - Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd.
 - Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.
 - Authelia werkt alleen via HTTPS op het publieke adres (`PUBLIC_HOST`). Op `http://localhost` werken `/mods/` en `/files/` dus niet, de andere paden wel.

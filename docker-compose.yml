@@ -20,13 +20,23 @@ services:
       # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= via deze pc).
       - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
       - --api.dashboard=true
-      - --api.insecure=true   # dashboard op poort 8080, zonder login: daarom alleen op localhost
+      - --api.insecure=true   # dashboard ook op poort 8080, zonder login: daarom alleen op localhost
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
-      - "127.0.0.1:8080:8080"   # dashboard: Funnel stuurt alleen naar :80, dus dit blijft op de pc
+      - "127.0.0.1:8080:8080"   # dashboard zonder login, als reserve: Funnel stuurt alleen naar :80
     networks:
       - proxy
       - socket
+    labels:
+      # Dashboard publiek op /dashboard/, maar achter de login van Authelia.
+      # Het dashboard haalt zijn gegevens op via /api, dus dat pad hoort erbij.
+      - traefik.enable=true
+      - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
+      - traefik.http.routers.dashboard.service=api@internal
+      - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
+      # /dashboard -> /dashboard/ (zonder slash geeft Traefik een 404)
+      - traefik.http.middlewares.dashboard-slash.redirectregex.regex=^https?://[^/]+/dashboard$$
+      - traefik.http.middlewares.dashboard-slash.redirectregex.replacement=/dashboard/
 
   # ===== Socket-proxy =====
   # Traefik moet de labels van containers kunnen lezen. Rechtstreeks aan docker.sock
