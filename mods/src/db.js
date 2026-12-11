@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { SEED_MODS } from './seed.js';
 
 // Geen instellingen nodig: pg leest zelf PGHOST, PGUSER, PGPASSWORD, PGDATABASE
-// (en PGPORT) uit de omgevingsvariabelen. Die zet compose.yml bij de service "mods".
+// (en PGPORT) uit de omgevingsvariabelen. Die zet docker-compose.yml bij de service "mods".
 export const pool = new pg.Pool();
 
 export async function query(sql, params) {

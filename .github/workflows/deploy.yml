@@ -58,9 +58,9 @@ jobs:
         run: docker compose up -d --build --remove-orphans --wait
 
       # Compose maakt een container alleen opnieuw als zijn deel van docker-compose.yml verandert.
-      # Authelia en File Browser lezen ook eigen bestanden (authelia/, filebrowser/, de gebruikerslijst):
+      # Authelia en FileBrowser lezen ook eigen bestanden (authelia/, filebrowser/, de gebruikerslijst):
       # daar kijkt compose niet in. Daarom die twee altijd opnieuw maken.
-      - name: Reload Authelia and File Browser settings
+      - name: Reload Authelia and FileBrowser settings
         run: docker compose up -d --force-recreate --wait authelia files
 
       - name: Remove old images

@@ -1,3 +1,6 @@
+# Wachtwoorden en geheimen
 .env
+# Libraries van npm (npm ci maakt ze opnieuw)
 node_modules/
+# Uitgepakte backups (zie README: Terugzetten)
 restore/

@@ -2,7 +2,7 @@
 // De app draait onder /mods/, dus de browser vraagt /mods/api/state.
 // Traefik haalt /mods eraf en stuurt /api/state door naar de container.
 // Nooit "http://mods:3000" gebruiken: die naam bestaat alleen BINNEN het Docker-netwerk,
-// en de browser draait op jouw pc, niet in Docker.
+// en de browser draait op de computer van de bezoeker, niet in Docker.
 
 export class ApiError extends Error {
   constructor(message, status, fields) {

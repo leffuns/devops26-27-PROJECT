@@ -1,4 +1,4 @@
-# Instellingen van FileBrowser Quantum (volledige lijst: zie de documentatie van het project)
+# Instellingen van FileBrowser Quantum (alle opties: https://github.com/gtsteffaniak/filebrowser/wiki)
 http:
   port: 80
   baseURL: "/files"   # draait onder /files, achter Traefik
@@ -10,4 +10,4 @@ server:
 
 auth:
   methods:
-    noauth: true   # geen eigen login: Traefik vraagt het wachtwoord
+    noauth: true   # geen eigen login: Traefik stuurt elk verzoek eerst langs Authelia

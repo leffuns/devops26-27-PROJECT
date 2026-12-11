@@ -30,7 +30,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(PUBLIC_DIR));
 
-// Eén logregel per API-verzoek. Te zien met: docker compose logs -f mods
+// Eén logregel per API-verzoek. Te zien met: docker logs -f selfhosted-mods-1
 app.use('/api', (req, res, next) => {
   const start = Date.now();
   res.on('finish', () => console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`));
