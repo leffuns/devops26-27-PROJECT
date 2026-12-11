@@ -243,12 +243,13 @@ services:
       - web-travel
     labels:
       - traefik.enable=true
-      # Bekijken: iedereen
-      - traefik.http.routers.travel.rule=PathPrefix(`/travel`)
+      # Bekijken: iedereen. Alleen /travel en /travel/..., niet /travelxyz: PathPrefix vergelijkt gewoon tekst.
+      - traefik.http.routers.travel.rule=Path(`/travel`) || PathPrefix(`/travel/`)
       - traefik.http.routers.travel.middlewares=travel-slash,travel-strip,travel-compress
       # Bewerken: de pagina /travel/edit en elk verzoek dat iets verandert (alles behalve GET) eerst langs de login.
-      # priority: deze regel gaat voor op de regel hierboven.
-      - traefik.http.routers.travel-edit.rule=PathPrefix(`/travel/edit`) || (PathPrefix(`/travel/api`) && !Method(`GET`))
+      # Voor de wijzigingen kijkt de regel naar de methode, niet naar het pad: zo helpt een ander geschreven pad
+      # (bv. /travel/API) niet om langs de login te komen. priority: deze regel gaat voor op de regel hierboven.
+      - traefik.http.routers.travel-edit.rule=PathPrefix(`/travel`) && (PathPrefix(`/travel/edit`) || !Method(`GET`))
       - traefik.http.routers.travel-edit.priority=100
       - traefik.http.routers.travel-edit.middlewares=login,travel-strip,travel-compress
       - traefik.http.middlewares.travel-slash.redirectregex.regex=^https?://[^/]+/travel$$

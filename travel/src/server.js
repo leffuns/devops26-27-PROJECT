@@ -89,6 +89,8 @@ function countryFrom(param) {
 
 const app = express();
 app.disable('x-powered-by');
+// /EDIT is niet hetzelfde als /edit. Traefik let op hoofdletters bij de login-regel, dus de app ook.
+app.set('case sensitive routing', true);
 
 app.use((req, res, next) => {
   res.set({
