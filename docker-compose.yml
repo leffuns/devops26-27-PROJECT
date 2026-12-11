@@ -4,7 +4,7 @@ services:
 
   # ===== Reverse proxy =====
   # Stuurt elk verzoek naar de juiste dienst, op basis van het pad (/mods, ...).
-  # Alleen bereikbaar op de pc zelf. Tailscale Funnel zet het publiek op HTTPS.
+  # Alleen bereikbaar op de server zelf. Tailscale Funnel zet het publiek op HTTPS.
   traefik:
     image: traefik:v3.6
     restart: unless-stopped
@@ -16,7 +16,7 @@ services:
       - --providers.docker.endpoint=tcp://socket-proxy:2375   # via de socket-proxy, niet rechtstreeks
       - --entrypoints.web.address=:80
       # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
-      # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= via deze pc).
+      # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= van op de server zelf).
       - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
       - --api.dashboard=true   # alleen via de route /dashboard/ hieronder, dus achter de login
     ports:
@@ -160,7 +160,7 @@ services:
       - traefik.http.services.mods.loadbalancer.server.port=3000
 
   # ===== Login (Authelia) =====
-  # Eén loginpagina op /auth/ voor /mods/ en /files/. Traefik vraagt bij elk verzoek aan Authelia
+  # Eén loginpagina op /auth/ voor /mods/, /files/, /dashboard/ en /travel/edit. Traefik vraagt bij elk verzoek aan Authelia
   # of de bezoeker ingelogd is. Zo niet, dan gaat hij eerst naar de loginpagina.
   authelia:
     image: authelia/authelia:4.39.28
@@ -189,7 +189,9 @@ services:
       - traefik.http.services.auth.loadbalancer.server.port=9091
       # Middleware "login" (gebruikt door /mods en /files): vraag Authelia of de bezoeker ingelogd is
       - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
-      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true   # geef door dat de bezoeker via HTTPS kwam
+      # Geef door dat de bezoeker via HTTPS kwam. Een bezoeker kan die headers ook zelf meesturen: daarom heeft
+      # Authelia één regel voor het hele adres, en beslist Traefik welke paden publiek zijn. Geen regels per pad in Authelia.
+      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true
 
   # ===== Database van Mod Ledger =====
   # Geen poorten en geen labels: niet bereikbaar van buitenaf.
@@ -273,7 +275,7 @@ services:
 
   # ===== Backup van alles, versleuteld =====
   # Elke nacht om 3 uur: de database-dumps, het dagboek, de bestanden en de reiskaart in één archief,
-  # versleuteld met GPG, naar BACKUP_DIR (een map op de server; een OneDrive-map geeft er ook een kopie buiten de pc bij).
+  # versleuteld met GPG, naar BACKUP_DIR (een map op de server).
   # Archieven ouder dan 7 dagen worden verwijderd.
   backup:
     image: offen/docker-volume-backup:v2.51.0

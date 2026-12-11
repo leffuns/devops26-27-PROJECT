@@ -11,7 +11,7 @@
     <p class="kicker">Angeles · DevOps, AP Hogeschool 2026–2027</p>
     <h1>Mijn self-hosted setup</h1>
     <p class="lead">
-      Alles op deze site draait in Docker-containers op een pc die ik zelf beheer.
+      Alles op deze site draait in Docker-containers op een Mac bij mij thuis, die ik zelf beheer.
       Op deze pagina leg ik uit wat er draait en hoe het in elkaar zit.
     </p>
   </header>
@@ -19,6 +19,7 @@
   <main>
     <section>
       <h2>Diensten</h2>
+      <p>Vijf diensten, plus de loginpagina en het Traefik-dashboard.</p>
       <table>
         <thead>
           <tr><th>Pad</th><th>Wat</th><th>Waarom</th></tr>
@@ -42,12 +43,12 @@
           <tr>
             <td><a href="files/">/files/</a></td>
             <td>Bestanden <span class="tech">FileBrowser Quantum · login</span></td>
-            <td>Foto's van mijn gsm naar mijn pc sturen, Skyrim-saves en mod-archieven bewaren.</td>
+            <td>Foto's van mijn gsm bewaren, net als Skyrim-saves en mod-archieven.</td>
           </tr>
           <tr>
             <td><a href="auth/">/auth/</a></td>
             <td>Login <span class="tech">Authelia</span></td>
-            <td>Eén loginpagina voor Mod Ledger, Bestanden en het dashboard. Na 3 foute wachtwoorden word je 5 minuten geblokkeerd.</td>
+            <td>Eén loginpagina voor Mod Ledger, Bestanden, het dashboard en het bewerken van de reiskaart. Na 3 foute wachtwoorden word je 5 minuten geblokkeerd.</td>
           </tr>
           <tr>
             <td><a href="dashboard/">/dashboard/</a></td>
@@ -106,13 +107,13 @@
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
         <li>Elke app zit op een eigen netwerk met alleen Traefik. Ook vanuit een andere container kan dus niemand zonder login bij Mod Ledger, Bestanden of de reiskaart.</li>
-        <li>Mod Ledger, Bestanden en het dashboard zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
+        <li>Mod Ledger, Bestanden, het dashboard en het bewerken van de reiskaart zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
         <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
         <li>Het Traefik-dashboard staat ook achter Authelia. Een ingang zonder login is er niet.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. Van mijn wachtwoord staat er alleen een hash.</li>
-        <li>Images hebben een vaste versie (zoals <code>postgres:17</code>), zodat er nooit ongemerkt een grote update binnenkomt.</li>
+        <li>Images hebben een vaste versie (zoals <code>authelia/authelia:4.39.28</code>), zodat er nooit ongemerkt een grote update binnenkomt. Bij Traefik, PostgreSQL en Node.js ligt alleen de hoofdversie vast (<code>traefik:v3.6</code>), zodat beveiligingsupdates wel binnenkomen bij de volgende uitrol.</li>
       </ul>
     </section>
 
@@ -121,9 +122,9 @@
       <ul>
         <li>Om 2 uur 's nachts maakt <code>db-backup</code> een dump van de database met <code>pg_dump</code>.</li>
         <li>Om 3 uur zet <code>backup</code> die dumps, het dagboek, de bestanden en de reiskaart in één archief, versleuteld met GPG.</li>
-        <li>Het archief komt in een aparte map op de server. Zonder mijn passphrase kan niemand het openen, dus een extra kopie op een USB-stick of in de cloud is veilig.</li>
+        <li>Het archief komt in een map op de Mac. Zonder mijn passphrase kan niemand het openen.</li>
         <li>Ik bewaar 7 dagen. De backup-container leest alles read-only en heeft geen netwerk.</li>
-        <li>Terugzetten heb ik getest: de database uit de backup had dezelfde 11 mods als het origineel.</li>
+        <li>Terugzetten heb ik getest op mijn laptop (testomgeving): de database uit de backup had dezelfde 11 mods als het origineel.</li>
       </ul>
     </section>
 

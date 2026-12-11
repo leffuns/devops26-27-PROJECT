@@ -39,7 +39,7 @@ app.use('/api', (req, res, next) => {
 
 // --------------------------------------------------------------------------
 // Healthcheck: "ok" als de app draait EN de database antwoordt.
-// Handig voor monitoring (bv. Uptime Kuma in een latere stap).
+// Docker gebruikt dit als healthcheck (zie docker-compose.yml).
 // --------------------------------------------------------------------------
 app.get('/health', async (req, res) => {
   try {
