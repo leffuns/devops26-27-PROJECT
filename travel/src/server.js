@@ -177,3 +177,8 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, () => console.log(`Travel map on port ${PORT}: ${cities.size} cities, ${Object.keys(data.places).length} places`));
+
+// "docker compose down/stop" stuurt SIGTERM. Node is hier proces 1 in de container en negeert dat dan,
+// dus Docker zou 10 seconden wachten en hem hard afschieten. places.json is altijd volledig opgeslagen
+// (zie save), dus meteen stoppen kan veilig.
+for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));
