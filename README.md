@@ -20,11 +20,11 @@ browser → https://angeles.tail152d30.ts.net/mods/ → Tailscale Funnel → Tra
 
 ## De server
 
-Alles draait op een Mac bij mij thuis, in mijn eigen gebruikersaccount, met Docker Desktop.
+Alles draait op de Mac bij ons thuis, met Docker Desktop.
 
-- Docker Desktop start vanzelf als ik inlog. De runner van GitHub draait als dienst onder mijn account (`./svc.sh install`), dus ook zonder open Terminal-venster.
+- Docker Desktop start vanzelf bij het inloggen. De runner van GitHub draait als dienst (`./svc.sh install`), dus ook zonder open Terminal-venster.
 - De Mac mag niet slapen als het scherm uit is (Systeeminstellingen → Energie), anders draaien de nachtelijke backups niet.
-- Na een stroompanne start alles pas weer als ik inlog: Docker Desktop draait alleen binnen een aangemelde gebruiker.
+- Na een stroompanne start alles pas weer als iemand inlogt: Docker Desktop draait alleen binnen een aangemelde gebruiker.
 
 ## Diensten
 
