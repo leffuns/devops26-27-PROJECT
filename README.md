@@ -140,7 +140,7 @@ Open daarna <http://localhost/>.
 Bij elke push naar `main` ([deploy.yml](.github/workflows/deploy.yml)):
 
 1. **test**: de tests van Mod Ledger draaien bij GitHub zelf (`npm test` in [mods/](mods/)).
-2. **deploy**: alleen als de tests slagen, bouwt en herstart de server alles (`docker compose up -d --build`).
+2. **deploy**: alleen als de tests slagen. De server haalt de nieuwste versies van de images op (`docker compose pull` en `docker compose build --pull`, zodat beveiligingsupdates binnenkomen) en herstart wat veranderd is (`docker compose up -d`).
 
 Alle uitrols met hun log: [Actions → Deploy](https://github.com/leffuns/devops26-27-PROJECT/actions/workflows/deploy.yml).
 

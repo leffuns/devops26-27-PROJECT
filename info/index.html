@@ -112,7 +112,7 @@
         <li>Het dagboek heeft zijn eigen login. Mod Ledger, de reiskaart, het dagboek en Authelia draaien niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. Van mijn wachtwoord staat er alleen een hash.</li>
-        <li>Images hebben een vaste versie (zoals <code>authelia/authelia:4.39.28</code>), zodat er nooit ongemerkt een grote update binnenkomt. Bij Traefik, PostgreSQL en Node.js ligt alleen de hoofdversie vast (<code>traefik:v3.6</code>), zodat beveiligingsupdates wel binnenkomen bij de volgende uitrol.</li>
+        <li>Elk image heeft een vaste versie, zodat er nooit ongemerkt een grote update binnenkomt. Meestal tot op het laatste cijfer (zoals <code>authelia/authelia:4.39.28</code>). Bij Traefik, nginx, PostgreSQL, de database-backup en Node.js staat er een kortere versie (zoals <code>traefik:v3.6</code> of <code>postgres:17-alpine</code>): binnen die versie haalt de pipeline bij elke uitrol de nieuwste op. Zo komen beveiligingsupdates wel binnen.</li>
       </ul>
     </section>
 
@@ -133,7 +133,7 @@
       <p>
         Bij elke push naar <code>main</code> draaien eerst de tests van Mod Ledger, bij GitHub zelf.
         Slagen ze, dan start GitHub Actions een job op mijn server thuis (een <em>self-hosted runner</em>).
-        Die haalt de nieuwe code op en voert <code>docker compose up -d --build</code> uit.
+        Die haalt de nieuwe code en de nieuwste versies van de images op, en herstart wat veranderd is.
         Ik hoef dus niets met de hand te doen.
       </p>
       <p>

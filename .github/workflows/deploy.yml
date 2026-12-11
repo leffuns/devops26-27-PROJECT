@@ -53,9 +53,16 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v5
 
+      # Eerst de nieuwste versies ophalen. Zonder dit gebruikt Docker gewoon het image dat al op de server staat,
+      # en komen beveiligingsupdates (bv. een nieuwere traefik:v3.6 of node:24-alpine) nooit binnen.
+      - name: Pull newest images
+        run: |
+          docker compose pull --ignore-buildable
+          docker compose build --pull
+
       # --wait: wacht tot alles draait (en healthy is), anders faalt de pipeline
-      - name: Build and restart
-        run: docker compose up -d --build --remove-orphans --wait
+      - name: Restart
+        run: docker compose up -d --remove-orphans --wait
 
       # Compose maakt een container alleen opnieuw als zijn deel van docker-compose.yml verandert.
       # Authelia en FileBrowser lezen ook eigen bestanden (authelia/, filebrowser/, de gebruikerslijst):
