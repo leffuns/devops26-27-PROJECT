@@ -117,8 +117,12 @@ Vul eerst de waarden in `.env` in (uitleg staat erbij). Open daarna <http://loca
 
 ## Automatisch uitrollen
 
-Bij elke push naar `main` bouwt en herstart de server alles zelf ([deploy.yml](.github/workflows/deploy.yml)).
-Dat gebeurt via een *self-hosted runner*: een programma van GitHub op mijn server dat zelf werk ophaalt bij GitHub. Er hoeft dus geen poort open voor.
+Bij elke push naar `main` ([deploy.yml](.github/workflows/deploy.yml)):
+
+1. **test**: de tests van Mod Ledger draaien bij GitHub zelf (`npm test` in [mods/](mods/)).
+2. **deploy**: alleen als de tests slagen, bouwt en herstart de server alles (`docker compose up -d --build`).
+
+De uitrol gebeurt via een *self-hosted runner*: een programma van GitHub op mijn server dat zelf werk ophaalt bij GitHub. Er hoeft dus geen poort open voor.
 
 Eenmalig instellen op GitHub (Settings):
 
@@ -127,3 +131,5 @@ Eenmalig instellen op GitHub (Settings):
    - variables: `BACKUP_DIR` (bv. `C:/selfhosted-backups`) en `PUBLIC_HOST` (bv. `angeles.tail152d30.ts.net`)
 2. **Actions → Runners → New self-hosted runner**: voer de getoonde commando's uit op de server.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.
+
+De workflow draait alleen bij een push naar `main` of als ik hem met de hand start, nooit bij een pull request. Code van iemand anders komt dus niet op mijn server terecht zonder dat ik ze eerst goedkeur.

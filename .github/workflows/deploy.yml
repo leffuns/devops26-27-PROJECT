@@ -1,10 +1,14 @@
-# Bij elke push naar main: de nieuwe versie uitrollen op mijn server thuis.
+# Bij elke push naar main: eerst de tests, dan de nieuwe versie uitrollen op mijn server thuis.
 name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:   # ook manueel te starten via het tabblad Actions
+
+# De workflow mag de code alleen lezen, niets veranderen op GitHub.
+permissions:
+  contents: read
 
 # Nooit twee uitrollen tegelijk. Wachten er meerdere, dan wordt alleen de nieuwste uitgerold.
 # Een uitrol die al bezig is, wordt niet halverwege afgebroken.
@@ -13,7 +17,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Tests van Mod Ledger. Die draaien bij GitHub zelf, niet op mijn server.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Run Mod Ledger tests
+        working-directory: mods
+        run: |
+          npm ci
+          npm test
+
   deploy:
+    needs: test   # alleen uitrollen als de tests slagen
     # Draait op mijn eigen server (self-hosted runner), niet bij GitHub.
     # De runner haalt zelf werk op bij GitHub, dus er hoeft geen poort open.
     runs-on: self-hosted

@@ -130,9 +130,10 @@
     <section>
       <h2>Uitrol</h2>
       <p>
-        Bij elke push naar <code>main</code> start GitHub Actions een job op mijn eigen pc
-        (een <em>self-hosted runner</em>). Die haalt de nieuwe code op en voert
-        <code>docker compose up -d --build</code> uit. Ik hoef dus niets met de hand te doen.
+        Bij elke push naar <code>main</code> draaien eerst de tests van Mod Ledger, bij GitHub zelf.
+        Slagen ze, dan start GitHub Actions een job op mijn server thuis (een <em>self-hosted runner</em>).
+        Die haalt de nieuwe code op en voert <code>docker compose up -d --build</code> uit.
+        Ik hoef dus niets met de hand te doen.
       </p>
       <p>
         Alle configuratie en code staan op
