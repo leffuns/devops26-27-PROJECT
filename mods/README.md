@@ -33,9 +33,10 @@ Dockerfile
  3. COPY package*.json           eerst alleen de lijst met libraries
     RUN npm ci --omit=dev        installeer ze (express, pg) → wordt gecachet
  4. COPY src, public             dan de code: backend (src) en frontend (public)
- 5. EXPOSE 3000                  documentatie: de app luistert op 3000
- 6. USER node                    niet als root draaien
- 7. CMD node src/server.js       dit start als de container start
+ 5. ENV NODE_ENV=production      Express en de libraries draaien in productiemodus
+ 6. EXPOSE 3000                  documentatie: de app luistert op 3000
+ 7. USER node                    niet als root draaien
+ 8. CMD node src/server.js       dit start als de container start
 ```
 
 Daarna start Compose een container van die image. `src/server.js` doet dan:
@@ -44,7 +45,8 @@ Daarna start Compose een container van die image. `src/server.js` doet dan:
 2. de tabellen maken als ze nog niet bestaan (`schema.sql`), en bij een lege database voorbeelddata inladen (`seed.js`)
 3. luisteren op poort **3000**
 
-Traefik stuurt `mods.localhost` door naar die poort 3000 (label in `docker-compose.yml`).
+Traefik stuurt `/mods/` door naar die poort 3000 en haalt `/mods` van het adres af, zodat de app denkt dat hij op `/` staat.
+Maar eerst vraagt Traefik aan Authelia of je ingelogd bent: de app zelf heeft geen login-code (labels in `docker-compose.yml`).
 
 ### Waarom geen aparte frontend-container?
 
@@ -52,7 +54,7 @@ De frontend (`public/`) is gewone HTML, CSS en JavaScript, **zonder build-stap**
 Express serveert die bestanden zelf mee. Dus:
 
 - één image, één container, één poort
-- de JavaScript in de browser roept `/api/...` aan op dezelfde host → geen CORS-problemen
+- de JavaScript in de browser roept `api/...` aan op dezelfde host (relatief, dus `/mods/api/...`) → geen CORS-problemen
 - geen tweede Dockerfile nodig
 
 ## Mappen en bestanden
@@ -76,6 +78,7 @@ mods/
 │   ├── index.html       de enige HTML-pagina (+ alle iconen)
 │   ├── css/style.css    alle opmaak, "mobile first"
 │   ├── favicon.svg, manifest.webmanifest
+│   ├── img/mountains.svg  de bergen onderaan de pagina
 │   └── js/
 │       ├── app.js       startpunt: router (#/mods, #/order, ...), meldingen, dialoog
 │       ├── api.js       fetch() naar de backend
@@ -94,14 +97,14 @@ mods/
 
 ## Omgevingsvariabelen
 
-Komen uit `docker-compose.yml` (`environment:` bij de service `mods`).
+Komen uit `docker-compose.yml` (`environment:` bij de service `mods`). Het wachtwoord staat daar niet zelf in: dat komt uit `.env` (lokaal) of uit een GitHub-secret (op de server).
 
 | Variabele | Wat | Waarde in compose |
 |---|---|---|
 | `PGHOST` | hostnaam van de database | `db` (de servicenaam!) |
 | `PGDATABASE` | naam van de database | `mods` |
 | `PGUSER` | gebruiker | `mods` |
-| `PGPASSWORD` | wachtwoord | `${POSTGRES_PASSWORD}` uit `.env` |
+| `PGPASSWORD` | wachtwoord | `${POSTGRES_PASSWORD}` |
 | `PORT` | poort van de app (optioneel) | niet gezet → 3000 |
 
 De library `pg` leest de `PG...`-variabelen zelf; daarom staat er in `db.js` geen enkele instelling.
@@ -109,6 +112,7 @@ De library `pg` leest de `PG...`-variabelen zelf; daarom staat er in `db.js` gee
 ## De API
 
 Alles onder `/api` geeft JSON terug. Elke wijziging antwoordt met de volledige nieuwe toestand.
+Via Traefik staat er `/mods` voor (bv. `/mods/api/state`), en dan moet je ingelogd zijn.
 
 | Methode | Adres | Wat |
 |---|---|---|
@@ -120,13 +124,13 @@ Alles onder `/api` geeft JSON terug. Elke wijziging antwoordt met de volledige n
 | `PUT` | `/api/load-order` | nieuwe laadvolgorde (`{ "ids": [...] }`) |
 | `POST` | `/api/load-order/auto` | laadvolgorde automatisch oplossen |
 | `GET` | `/api/export/plugins.txt` | `plugins.txt` downloaden |
-| `GET` | `/health` | `{"status":"ok"}` als app én database werken (voor monitoring) |
+| `GET` | `/health` | `{"status":"ok"}` als app én database werken (Docker gebruikt dit als healthcheck) |
 
-Zelf proberen (PowerShell):
+Zelf proberen, rechtstreeks in de container (zonder Traefik en zonder login):
 
-```powershell
-curl.exe http://mods.localhost/health
-curl.exe http://mods.localhost/api/state
+```sh
+docker exec selfhosted-mods-1 wget -qO- http://127.0.0.1:3000/health
+docker exec selfhosted-mods-1 wget -qO- http://127.0.0.1:3000/api/state
 ```
 
 ## De database
@@ -137,10 +141,10 @@ Drie tabellen (`src/schema.sql`):
 - `mod_requirements` — "mod X heeft mod Y nodig". `ON DELETE RESTRICT`: de **database zelf** weigert een mod te verwijderen die nog nodig is.
 - `mod_conflicts` — "mod X en mod Y werken niet samen"
 
-Kijken in de database:
+Kijken in de database (de database heeft geen poort naar buiten, dus via `docker exec`):
 
-```powershell
-docker compose exec db psql -U mods
+```sh
+docker exec -it selfhosted-db-1 psql -U mods
 ```
 
 ```sql
@@ -153,17 +157,20 @@ SELECT id, name, is_active, load_order FROM mods ORDER BY load_order;
 
 De regels in `analysis.js` en `validate.js` hebben tests. Die hebben geen database of Docker nodig.
 
-```powershell
+```sh
 cd mods
-npm install     # eenmalig, maakt node_modules (staat in .gitignore)
+npm ci          # installeert de libraries uit package-lock.json in node_modules (staat in .gitignore)
 npm test
 ```
 
-Later draait de CI-pipeline dezelfde tests vóór elke uitrol.
+Bij elke push naar `main` draaien dezelfde tests eerst bij GitHub ([deploy.yml](../.github/workflows/deploy.yml)).
+Falen ze, dan wordt er niets uitgerold.
 
 ## Iets aangepast aan de code?
 
-```powershell
+Op de server gebeurt dit vanzelf: push naar `main` en de pipeline bouwt een nieuwe image. Lokaal:
+
+```sh
 docker compose up -d --build mods
 ```
 
