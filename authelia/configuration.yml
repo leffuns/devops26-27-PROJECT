@@ -1,13 +1,13 @@
-# Instellingen van Authelia: de loginpagina voor /mods/ en /files/.
-# Hier staan geen geheimen in: die komen uit .env (zie docker-compose.yml).
-# {{ env "PUBLIC_HOST" }} wordt bij het starten vervangen door het adres uit .env.
+# Instellingen van Authelia: de loginpagina voor /mods/, /files/, /dashboard/ en /travel/edit.
+# Hier staan geen geheimen in: die komen uit .env of uit de GitHub-secrets (zie docker-compose.yml).
+# {{ env "PUBLIC_HOST" }} wordt bij het starten vervangen door het publieke adres (PUBLIC_HOST).
 
 server:
   address: 'tcp://:9091/auth'   # draait onder /auth, achter Traefik
 
 authentication_backend:
   file:
-    path: '/etc/authelia/users.yml'   # gemaakt door docker compose, met de wachtwoord-hash uit .env
+    path: '/etc/authelia/users.yml'   # gemaakt door docker compose (configs), met de wachtwoord-hash
   password_reset:
     disable: true   # geen "wachtwoord vergeten": er is geen mailserver
 
@@ -16,6 +16,7 @@ access_control:
   rules:
     - domain: '{{ env "PUBLIC_HOST" }}'
       policy: 'one_factor'   # mijn eigen adres: eerst inloggen met wachtwoord
+      # Eén regel voor het hele adres. Welke paden publiek zijn, beslist Traefik (zie docker-compose.yml).
 
 session:
   cookies:

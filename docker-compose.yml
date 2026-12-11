@@ -1,10 +1,15 @@
-name: selfhosted
+# Mijn self-hosted setup: alle diensten in één bestand.
+# Starten: docker compose up -d --build. De wachtwoorden en het publieke adres komen uit .env (lokaal)
+# of uit de GitHub-secrets en -variables (bij de automatische uitrol). In Git staan ze nooit.
+# Uitleg en schema: README.md en de infopagina (info/index.html).
+
+name: selfhosted   # projectnaam: de containers heten selfhosted-<dienst>-1
 
 services:
 
-  # ===== Reverse proxy =====
-  # Stuurt elk verzoek naar de juiste dienst, op basis van het pad (/mods, ...).
-  # Alleen bereikbaar op de server zelf. Tailscale Funnel zet het publiek op HTTPS.
+  # ===== Reverse proxy (Traefik) =====
+  # Stuurt elk verzoek naar de juiste dienst, op basis van het pad (/mods, /diary, ...).
+  # Alleen bereikbaar op de server zelf. Tailscale Funnel maakt het publiek bereikbaar via HTTPS.
   traefik:
     image: traefik:v3.6
     restart: unless-stopped
@@ -15,35 +20,36 @@ services:
       - --providers.docker.exposedbydefault=false   # alleen containers met traefik.enable=true
       - --providers.docker.endpoint=tcp://socket-proxy:2375   # via de socket-proxy, niet rechtstreeks
       - --entrypoints.web.address=:80
-      # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
-      # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= van op de server zelf).
+      # Funnel stuurt het IP van de bezoeker mee (X-Forwarded-For) en zegt dat het HTTPS was (X-Forwarded-Proto).
+      # Traefik houdt die headers alleen als ze van een intern Docker-adres komen, dus via de server zelf.
       - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
       - --api.dashboard=true   # alleen via de route /dashboard/ hieronder, dus achter de login
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
     # Traefik zit op het netwerk van elke app. De apps zitten niet op elkaars netwerk.
     networks:
+      - web-auth
       - web-info
       - web-diary
       - web-files
       - web-mods
       - web-travel
-      - web-auth
       - socket
     labels:
-      # Dashboard publiek op /dashboard/, maar achter de login van Authelia.
+      # Dashboard op /dashboard/, achter de login van Authelia.
       # Het dashboard haalt zijn gegevens op via /api, dus dat pad hoort erbij.
       - traefik.enable=true
       - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
       - traefik.http.routers.dashboard.service=api@internal
       - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
-      # /dashboard -> /dashboard/ (zonder slash geeft Traefik een 404)
+      # /dashboard -> /dashboard/ (zonder slash geeft Traefik een 404).
+      # $$ is één $ (= einde van de URL): compose gebruikt $ zelf voor variabelen.
       - traefik.http.middlewares.dashboard-slash.redirectregex.regex=^https?://[^/]+/dashboard$$
       - traefik.http.middlewares.dashboard-slash.redirectregex.replacement=/dashboard/
 
   # ===== Socket-proxy =====
-  # Traefik moet de labels van containers kunnen lezen. Rechtstreeks aan docker.sock
-  # zou Traefik alles mogen (ook containers starten). Deze proxy laat alleen lezen door.
+  # Traefik moet de labels van de containers kunnen lezen. Met rechtstreekse toegang tot docker.sock
+  # zou Traefik alles mogen, ook containers starten. Deze proxy laat alleen "containers bekijken" door.
   socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
     restart: unless-stopped
@@ -52,9 +58,47 @@ services:
     environment:
       CONTAINERS: 1   # containers bekijken mag, al de rest is standaard verboden
     volumes:
+      # :ro maakt alleen het bestand read-only: via de socket kan je Docker nog altijd alles vragen.
+      # De echte beveiliging is CONTAINERS: 1 hierboven.
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - socket
+
+  # ===== Login (Authelia) =====
+  # Eén loginpagina op /auth/ voor /mods/, /files/, /dashboard/ en /travel/edit.
+  # Traefik vraagt bij elk verzoek aan Authelia of de bezoeker ingelogd is. Zo niet, dan gaat hij eerst naar /auth/.
+  authelia:
+    image: authelia/authelia:4.39.28
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PUID: 1000   # start als root om /config klaar te zetten, draait daarna als gebruiker 1000
+      PGID: 1000
+      X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
+      X_AUTHELIA_CONFIG_FILTERS: template   # vult {{ env "PUBLIC_HOST" }} in de instellingen in
+      PUBLIC_HOST: ${PUBLIC_HOST:?missing, see .env.example}
+      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?missing, see .env.example}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:?missing, see .env.example}
+    volumes:
+      - ./authelia/configuration.yml:/etc/authelia/configuration.yml:ro   # instellingen
+      - authelia-data:/config   # eigen database (o.a. mislukte logins)
+    configs:
+      - source: authelia-users   # gebruikerslijst, zie configs onderaan
+        target: /etc/authelia/users.yml
+    networks:
+      - web-auth
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.auth.rule=PathPrefix(`/auth`)
+      - traefik.http.services.auth.loadbalancer.server.port=9091
+      # Middleware "login" (voor /mods, /files, /dashboard en /travel/edit): vraag Authelia of de bezoeker
+      # ingelogd is. Draait Authelia niet, dan bestaat "login" niet en blijven die routes dicht.
+      - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
+      # Geef door dat de bezoeker via HTTPS kwam. Een bezoeker kan die headers ook zelf meesturen.
+      # Daarom heeft Authelia één regel voor het hele adres en beslist Traefik welke paden publiek zijn:
+      # zet nooit regels per pad in Authelia.
+      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true
 
   # ===== Infopagina =====
   # Statische pagina die mijn setup uitlegt. nginx toont gewoon de bestanden uit ./info.
@@ -70,7 +114,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.info.rule=PathPrefix(`/`)
-      - traefik.http.routers.info.priority=1   # laagste voorrang: /mods enzovoort gaan eerst
+      - traefik.http.routers.info.priority=1   # laagste voorrang: /mods, /diary enzovoort gaan eerst
       - traefik.http.services.info.loadbalancer.server.port=80
 
   # ===== Dagboek (Trilium) =====
@@ -92,7 +136,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.diary.rule=PathPrefix(`/diary`)
       - traefik.http.routers.diary.middlewares=diary-slash,diary-strip
-      # Zelfde aanpak als /mods: eerst /diary -> /diary/, dan /diary eraf halen
+      # /diary -> /diary/, en dan /diary eraf halen: Trilium denkt dat hij op / staat
       - traefik.http.middlewares.diary-slash.redirectregex.regex=^https?://[^/]+/diary$$
       - traefik.http.middlewares.diary-slash.redirectregex.replacement=/diary/
       - traefik.http.middlewares.diary-strip.stripprefix.prefixes=/diary
@@ -100,19 +144,19 @@ services:
 
   # ===== Bestanden (FileBrowser Quantum) =====
   # Bestanden uploaden en downloaden via de browser: foto's van mijn gsm, Skyrim-saves, mod-archieven.
-  # Geen eigen login: net als Mod Ledger zit het achter Authelia.
+  # Geen eigen login: Traefik stuurt elk verzoek eerst langs Authelia (middleware login).
   files:
     image: gtstef/filebrowser:2.1.0-stable-slim
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    # Maak eerst de map voor de bestanden aan (bestaat niet in een nieuw volume), start dan File Browser
-    entrypoint: ["sh", "-c", "mkdir -p data/files && exec ./filebrowser"]
+    # Maak eerst de map voor de bestanden aan (in een nieuw volume bestaat die nog niet), start dan FileBrowser
+    entrypoint: ["sh", "-c", "mkdir -p /home/filebrowser/data/files && exec ./filebrowser"]
     environment:
       FILEBROWSER_CONFIG: /config/config.yaml
     volumes:
       - ./filebrowser:/config:ro   # instellingen (filebrowser/config.yaml)
-      - files-data:/home/filebrowser/data   # de bestanden + de database van File Browser
+      - files-data:/home/filebrowser/data   # de bestanden + de database van FileBrowser
     networks:
       - web-files
     labels:
@@ -135,7 +179,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?missing, see .env.example}
     depends_on:
       db:
-        condition: service_healthy
+        condition: service_healthy   # pas starten als de database klaar is
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]   # /health test ook de database
       interval: 10s
@@ -150,51 +194,17 @@ services:
       - traefik.docker.network=selfhosted_web-mods
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
       - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
-      # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
-      # De regex krijgt de volledige URL (http://adres/pad): alleen als het pad precies /mods is,
-      # niet /mods/api/mods (een nieuwe mod toevoegen). Zonder http/https erin, zodat de browser bij HTTPS blijft.
+      # /mods -> /mods/ (anders kloppen de relatieve links in de app niet).
+      # De regex ziet de volledige URL en past alleen bij precies /mods, niet bij /mods/api/mods (een mod toevoegen).
       - traefik.http.middlewares.mods-slash.redirectregex.regex=^https?://[^/]+/mods$$
+      # Het doel is /mods/ zonder http of https ervoor, zodat de browser bij HTTPS blijft.
       - traefik.http.middlewares.mods-slash.redirectregex.replacement=/mods/
       # /mods eraf halen: de app zelf denkt dat hij op / staat
       - traefik.http.middlewares.mods-strip.stripprefix.prefixes=/mods
       - traefik.http.services.mods.loadbalancer.server.port=3000
 
-  # ===== Login (Authelia) =====
-  # Eén loginpagina op /auth/ voor /mods/, /files/, /dashboard/ en /travel/edit. Traefik vraagt bij elk verzoek aan Authelia
-  # of de bezoeker ingelogd is. Zo niet, dan gaat hij eerst naar de loginpagina.
-  authelia:
-    image: authelia/authelia:4.39.28
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      PUID: 1000   # start als root om /config klaar te zetten, draait daarna als gebruiker 1000
-      PGID: 1000
-      X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
-      X_AUTHELIA_CONFIG_FILTERS: template   # vult {{ env "PUBLIC_HOST" }} in de instellingen in
-      PUBLIC_HOST: ${PUBLIC_HOST:?missing, see .env.example}
-      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?missing, see .env.example}
-      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:?missing, see .env.example}
-    volumes:
-      - ./authelia/configuration.yml:/etc/authelia/configuration.yml:ro   # instellingen
-      - authelia-data:/config   # eigen database (o.a. mislukte logins)
-    configs:
-      - source: authelia-users
-        target: /etc/authelia/users.yml
-    networks:
-      - web-auth
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.auth.rule=PathPrefix(`/auth`)
-      - traefik.http.services.auth.loadbalancer.server.port=9091
-      # Middleware "login" (gebruikt door /mods en /files): vraag Authelia of de bezoeker ingelogd is
-      - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
-      # Geef door dat de bezoeker via HTTPS kwam. Een bezoeker kan die headers ook zelf meesturen: daarom heeft
-      # Authelia één regel voor het hele adres, en beslist Traefik welke paden publiek zijn. Geen regels per pad in Authelia.
-      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true
-
   # ===== Database van Mod Ledger =====
-  # Geen poorten en geen labels: niet bereikbaar van buitenaf.
+  # Geen poorten, geen labels en alleen op het interne netwerk backend: niet bereikbaar van buitenaf.
   db:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -249,8 +259,7 @@ services:
       - traefik.http.services.travel.loadbalancer.server.port=3000
 
   # ===== Backup van de database =====
-  # Elke nacht een dump van de database met pg_dump (veiliger dan de bestanden kopiëren terwijl ze in gebruik zijn).
-  # Bewaart zelf 7 dagen, 4 weken en 6 maanden.
+  # Elke nacht een dump van de database met pg_dump. Veiliger dan de databasebestanden kopiëren terwijl ze in gebruik zijn.
   db-backup:
     image: prodrigestivill/postgres-backup-local:17-alpine
     restart: unless-stopped
@@ -262,11 +271,14 @@ services:
       POSTGRES_USER: mods
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing, see .env.example}
       SCHEDULE: "0 2 * * *"   # elke nacht om 2 uur
+      BACKUP_KEEP_DAYS: "7"   # bewaar een dump per dag van de laatste 7 dagen,
+      BACKUP_KEEP_WEEKS: "4"   # een per week van de laatste 4 weken
+      BACKUP_KEEP_MONTHS: "6"   # en een per maand van de laatste 6 maanden
       TZ: Europe/Brussels
     volumes:
       - db-dumps:/backups
     healthcheck:
-      interval: 30s   # het image test standaard maar om de 5 minuten: dan wacht de uitrol te lang
+      interval: 30s   # de test komt uit het image; dat test maar om de 5 minuten en dan wacht de uitrol te lang
     depends_on:
       db:
         condition: service_healthy
@@ -275,8 +287,8 @@ services:
 
   # ===== Backup van alles, versleuteld =====
   # Elke nacht om 3 uur: de database-dumps, het dagboek, de bestanden en de reiskaart in één archief,
-  # versleuteld met GPG, naar BACKUP_DIR (een map op de server; met een map in iCloud Drive ook een kopie buiten de server).
-  # Archieven ouder dan 7 dagen worden verwijderd.
+  # versleuteld met GPG, naar BACKUP_DIR. Dat is een map op de server; een map in iCloud Drive
+  # geeft er ook een kopie buiten de server bij (zie README). Archieven ouder dan 7 dagen gaan weg.
   backup:
     image: offen/docker-volume-backup:v2.51.0
     restart: unless-stopped
@@ -297,20 +309,20 @@ services:
     network_mode: none   # heeft geen netwerk nodig
 
 networks:
-  # Elke app heeft een eigen netwerk dat hij alleen met Traefik deelt.
-  # Mod Ledger, Bestanden en de reiskaart rekenen op de login in Traefik: zo kan geen andere
-  # container er rechtstreeks bij en dus niet langs de login (bv. vanuit het dagboek naar mods:3000).
+  # Elke app heeft een eigen netwerk dat hij alleen met Traefik deelt. Zo kan geen container rechtstreeks
+  # bij een andere (bv. vanuit het dagboek naar mods:3000), en dus ook niet langs de login.
+  web-auth:
   web-info:
   web-diary:
   web-files:
   web-mods:
   web-travel:
-  web-auth:
   backend:
-    internal: true   # geen verbinding met internet
+    internal: true   # Mod Ledger, de database en db-backup; geen verbinding met internet
   socket:
     internal: true   # alleen Traefik en de socket-proxy
 
+# Hier staan alle gegevens. "docker compose down" laat ze staan, "docker compose down -v" wist ze.
 volumes:
   db-data:
   diary-data:
