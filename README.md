@@ -6,7 +6,7 @@ Mijn eigen diensten draaien in Docker-containers op hardware die ik zelf beheer,
 
 Dit project wordt stap voor stap opgebouwd. De Git-historiek toont hoe het gegroeid is.
 
-**Repo:** <https://github.com/leffuns/devops26-27-PROJECT>: de volledige historiek staat onder *Commits*, elke automatische uitrol onder *Actions*.
+**Repo:** <https://github.com/leffuns/devops26-27-PROJECT>. De volledige historiek staat onder *Commits*, elke automatische uitrol onder *Actions*.
 
 ## Hoe het verkeer loopt
 
@@ -44,13 +44,13 @@ Vijf diensten (infopagina, Mod Ledger, dagboek, bestanden, reiskaart), plus de l
 
 - Traefik vraagt bij elk verzoek naar `/mods/`, `/files/` of `/dashboard/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
 - Bij de reiskaart mag iedereen kijken. `/travel/edit` en elk verzoek dat iets verandert (alles behalve GET) gaan langs Authelia. De app zelf heeft dus geen login-code.
-- Authelia heeft één regel voor het hele adres: inloggen. Welke paden publiek zijn, beslist Traefik (alleen die routes gebruiken de middleware `login`). Zet dus nooit regels per pad in Authelia: die zou dan headers vertrouwen die een bezoeker zelf kan meesturen.
+- Authelia heeft één regel voor het hele adres: inloggen. Welke paden publiek zijn, beslist Traefik (alleen die routes gebruiken de middleware `login`). Zet dus nooit regels per pad in Authelia: Authelia leest het pad uit headers die een bezoeker zelf kan meesturen.
 - Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd (per gebruiker, niet per IP-adres).
 - Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.
 - Authelia werkt alleen via HTTPS op het publieke adres (`PUBLIC_HOST`). Op `http://localhost` werken `/mods/`, `/files/`, `/dashboard/` en `/travel/edit` dus niet, de andere paden wel.
-- Het dagboek heeft zijn eigen login. Trilium raadt af om er nog een login voor te zetten.
+- Het dagboek staat niet achter Authelia: Trilium heeft zijn eigen login. Met Authelia ervoor zou ik twee keer moeten inloggen, en de desktop-app van Trilium kan niet synchroniseren via een loginpagina.
 
-Wachtwoord veranderen: maak een nieuwe hash, zet die in `.env` (en in het GitHub-secret `LOGIN_PASSWORD_HASH`) en rol opnieuw uit.
+Wachtwoord veranderen: maak een nieuwe hash, zet die in het GitHub-secret `LOGIN_PASSWORD_HASH` (en in `.env` als je lokaal test) en rol opnieuw uit.
 
 ```sh
 docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argon2
@@ -69,6 +69,13 @@ docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argo
 - De backup-container leest alles read-only en heeft geen netwerk.
 - Terugzetten is getest op mijn laptop (Windows, dezelfde stappen in PowerShell), nog niet op de Mac zelf: zie [docs/bewijs/restore-test.md](docs/bewijs/restore-test.md).
 
+Meteen een backup maken:
+
+```sh
+docker exec selfhosted-db-backup-1 /backup.sh
+docker exec selfhosted-backup-1 backup
+```
+
 ### Kopie in iCloud Drive (klaar, bewust niet aan)
 
 Een kopie buiten de Mac is één instelling: zet de GitHub-variable `BACKUP_DIR` op een map in iCloud Drive en rol opnieuw uit.
@@ -85,13 +92,6 @@ Ik zet het bewust niet aan:
 - Elke nacht komt er een volledig archief bij en ik bewaar er 7. Zodra er meer foto's en bestanden in `/files/` staan, past dat niet meer in de gratis 5 GB van iCloud en is er een betaald abonnement nodig.
 
 Er staat nu dus geen automatische kopie buiten de Mac. Op een server met mijn eigen Apple-account zou ik dit wel aanzetten.
-
-Meteen een backup maken:
-
-```sh
-docker exec selfhosted-db-backup-1 /backup.sh
-docker exec selfhosted-backup-1 backup
-```
 
 ### Terugzetten
 
@@ -125,12 +125,40 @@ Op de server, in Terminal. Er staat daar geen `.env` (de waarden komen van GitHu
 
 ```sh
 cp .env.example .env   # Windows: Copy-Item .env.example .env
+```
+
+Vul de waarden in `.env` in (uitleg staat erbij) en start dan:
+
+```sh
 docker compose up -d --build
 ```
 
-Vul eerst de waarden in `.env` in (uitleg staat erbij). Open daarna <http://localhost/>.
+Open daarna <http://localhost/>.
+
+## Automatisch uitrollen
+
+Bij elke push naar `main` ([deploy.yml](.github/workflows/deploy.yml)):
+
+1. **test**: de tests van Mod Ledger draaien bij GitHub zelf (`npm test` in [mods/](mods/)).
+2. **deploy**: alleen als de tests slagen, bouwt en herstart de server alles (`docker compose up -d --build`).
+
+Alle uitrols met hun log: [Actions → Deploy](https://github.com/leffuns/devops26-27-PROJECT/actions/workflows/deploy.yml).
+
+De uitrol gebeurt via een *self-hosted runner*: een programma van GitHub op mijn server dat zelf werk ophaalt bij GitHub. Er hoeft dus geen poort open voor.
+
+Eenmalig instellen op GitHub (Settings):
+
+1. **Secrets and variables → Actions** (dezelfde waarden als in `.env`, zonder aanhalingstekens):
+   - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
+   - variables: `BACKUP_DIR` (bv. `/Users/Shared/selfhosted-backups`) en `PUBLIC_HOST` (het adres van de server bij Tailscale, bv. `angeles.tail152d30.ts.net`)
+2. **Actions → Runners → New self-hosted runner** (macOS): voer de getoonde commando's uit op de server. Start de runner daarna als dienst met `./svc.sh install` en `./svc.sh start`, zodat hij vanzelf meestart.
+3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.
+
+De workflow draait alleen bij een push naar `main` of als ik hem met de hand start, nooit bij een pull request. Code van iemand anders komt dus niet op mijn server terecht zonder dat ik ze eerst goedkeur.
 
 ## Publiek zetten (eenmalig, op de server)
+
+Na de eerste uitrol draaien alle containers op de server, maar alleen op localhost.
 
 1. Open eerst <http://localhost/diary/> op de server en kies een wachtwoord voor het dagboek.
    Zolang dat niet gebeurd is, kan iedereen die de pagina opent het wachtwoord kiezen.
@@ -143,23 +171,4 @@ Vul eerst de waarden in `.env` in (uitleg staat erbij). Open daarna <http://loca
 
    De eerste keer toont dit een link om HTTPS en Funnel aan te zetten voor je Tailscale-netwerk.
    Daarna blijft Funnel aan, ook na een herstart. `tailscale funnel status` toont het publieke adres.
-4. Zet dat adres (zonder `https://`) als `PUBLIC_HOST` in `.env` en in de GitHub-variable `PUBLIC_HOST`: Authelia zet zijn login-cookie op dat adres.
-
-## Automatisch uitrollen
-
-Bij elke push naar `main` ([deploy.yml](.github/workflows/deploy.yml)):
-
-1. **test**: de tests van Mod Ledger draaien bij GitHub zelf (`npm test` in [mods/](mods/)).
-2. **deploy**: alleen als de tests slagen, bouwt en herstart de server alles (`docker compose up -d --build`).
-
-De uitrol gebeurt via een *self-hosted runner*: een programma van GitHub op mijn server dat zelf werk ophaalt bij GitHub. Er hoeft dus geen poort open voor.
-
-Eenmalig instellen op GitHub (Settings):
-
-1. **Secrets and variables → Actions** (dezelfde waarden als in `.env`, zonder aanhalingstekens):
-   - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
-   - variables: `BACKUP_DIR` (bv. `/Users/Shared/selfhosted-backups`) en `PUBLIC_HOST` (bv. `angeles.tail152d30.ts.net`)
-2. **Actions → Runners → New self-hosted runner** (macOS): voer de getoonde commando's uit op de server. Start de runner daarna als dienst met `./svc.sh install` en `./svc.sh start`, zodat hij vanzelf meestart.
-3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.
-
-De workflow draait alleen bij een push naar `main` of als ik hem met de hand start, nooit bij een pull request. Code van iemand anders komt dus niet op mijn server terecht zonder dat ik ze eerst goedkeur.
+4. Controleer dat dat adres (zonder `https://`) hetzelfde is als de GitHub-variable `PUBLIC_HOST`. Zo niet: aanpassen en opnieuw uitrollen. Authelia zet zijn login-cookie op dat adres, dus met een verkeerd adres werkt de login niet.

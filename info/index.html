@@ -107,10 +107,9 @@
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
         <li>Elke app zit op een eigen netwerk met alleen Traefik. Ook vanuit een andere container kan dus niemand zonder login bij Mod Ledger, Bestanden of de reiskaart.</li>
-        <li>Mod Ledger, Bestanden, het dashboard en het bewerken van de reiskaart zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
+        <li>Mod Ledger, Bestanden, het Traefik-dashboard en het bewerken van de reiskaart zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app. Een andere ingang zonder login is er niet.</li>
         <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
-        <li>Het Traefik-dashboard staat ook achter Authelia. Een ingang zonder login is er niet.</li>
-        <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
+        <li>Het dagboek heeft zijn eigen login. Mod Ledger, de reiskaart, het dagboek en Authelia draaien niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. Van mijn wachtwoord staat er alleen een hash.</li>
         <li>Images hebben een vaste versie (zoals <code>authelia/authelia:4.39.28</code>), zodat er nooit ongemerkt een grote update binnenkomt. Bij Traefik, PostgreSQL en Node.js ligt alleen de hoofdversie vast (<code>traefik:v3.6</code>), zodat beveiligingsupdates wel binnenkomen bij de volgende uitrol.</li>
@@ -124,7 +123,7 @@
         <li>Om 3 uur zet <code>backup</code> die dumps, het dagboek, de bestanden en de reiskaart in één archief, versleuteld met GPG.</li>
         <li>Het archief komt in een map op de Mac. Zonder mijn passphrase kan niemand het openen.</li>
         <li>Een kopie in iCloud Drive is klaar (één instelling), maar staat bewust uit: de Mac is van het gezin, en hun iCloud-opslag daarmee vullen zou een betaald abonnement vragen.</li>
-        <li>Ik bewaar 7 dagen. De backup-container leest alles read-only en heeft geen netwerk.</li>
+        <li>De archieven blijven 7 dagen bewaard. De backup-container leest alles read-only en heeft geen netwerk.</li>
         <li>Terugzetten heb ik getest op mijn laptop (testomgeving): de database uit de backup had dezelfde 11 mods als het origineel.</li>
       </ul>
     </section>
