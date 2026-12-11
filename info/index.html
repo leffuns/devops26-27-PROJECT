@@ -72,20 +72,28 @@
  Tailscale Funnel           publiek adres + certificaat, thuis staat geen poort open
         │
         ▼
- Traefik  (localhost:80)    kiest de dienst op basis van het pad,
-        │                   en vraagt Authelia of je ingelogd bent voor /mods/, /files/ en /dashboard/
+ Traefik  (localhost:80)    kiest de dienst op basis van het pad, en vraagt Authelia
+        │                   of je ingelogd bent voor /mods/, /files/, /dashboard/ en /travel/edit
         │
-        ├── /            →  info      (nginx)
-        ├── /auth/       →  authelia  (loginpagina)
+        │                                                 netwerk
+        ├── /            →  info      (nginx)             web-info
+        ├── /auth/       →  authelia  (loginpagina)       web-auth
         ├── /dashboard/  →  Traefik zelf
-        ├── /diary/      →  diary     (Trilium)
-        ├── /files/      →  files     (FileBrowser Quantum)
-        ├── /mods/       →  mods      (Node.js)  ──►  db  (PostgreSQL)
-        └── /travel/     →  travel    (Node.js, bewerken via Authelia)
+        ├── /diary/      →  diary     (Trilium)           web-diary
+        ├── /files/      →  files     (FileBrowser)       web-files
+        ├── /mods/       →  mods      (Node.js)           web-mods
+        │                     └──►  db  (PostgreSQL)      backend (internal)
+        └── /travel/     →  travel    (Node.js)           web-travel
+
+ Traefik  ──►  socket-proxy  ──►  docker.sock             socket (internal)
+ db-backup  ──►  db                                       backend (internal)
+ backup  leest de volumes, schrijft naar BACKUP_DIR       geen netwerk
 </pre>
       <p>
-        Er zijn drie Docker-netwerken. Op <code>proxy</code> zitten Traefik en de publieke diensten.
-        Op <code>backend</code> zitten alleen de app en zijn database. Dat netwerk is <em>internal</em>:
+        Elke app heeft een eigen netwerk dat hij alleen met Traefik deelt (<code>web-…</code>).
+        Traefik zit op al die netwerken, de apps niet op elkaars netwerk. Een app kan dus nooit rechtstreeks
+        bij een andere app, en zo ook niet langs de login.
+        Op <code>backend</code> zitten alleen Mod Ledger, de database en <code>db-backup</code>. Dat netwerk is <em>internal</em>:
         geen verbinding met het internet, en Traefik kan er niet bij.
         Op <code>socket</code> (ook internal) zitten alleen Traefik en de socket-proxy.
       </p>
@@ -97,6 +105,7 @@
         <li>Traefik luistert alleen op localhost. Funnel is de enige weg naar binnen.</li>
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
+        <li>Elke app zit op een eigen netwerk met alleen Traefik. Ook vanuit een andere container kan dus niemand zonder login bij Mod Ledger, Bestanden of de reiskaart.</li>
         <li>Mod Ledger, Bestanden en het dashboard zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
         <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
         <li>Het Traefik-dashboard staat ook achter Authelia. Zonder login is het alleen op de pc zelf bereikbaar, als reserve.</li>

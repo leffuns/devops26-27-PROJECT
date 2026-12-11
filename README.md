@@ -16,6 +16,7 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 
 - **Tailscale Funnel** maakt mijn pc thuis publiek bereikbaar via HTTPS, met een certificaat van Tailscale. Op mijn router staat geen enkele poort open.
 - **Traefik** luistert alleen op localhost, verdeelt het verkeer op basis van het pad en stuurt bezoekers zonder login naar Authelia.
+- **Netwerken:** elke app heeft een eigen netwerk dat hij alleen met Traefik deelt. Een app kan dus niet rechtstreeks bij een andere app, en zo ook niet langs de login. De database zit op een intern netwerk zonder internet (`backend`).
 
 ## Diensten
 

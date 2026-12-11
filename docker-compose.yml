@@ -13,7 +13,6 @@ services:
     command:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false   # alleen containers met traefik.enable=true
-      - --providers.docker.network=proxy
       - --providers.docker.endpoint=tcp://socket-proxy:2375   # via de socket-proxy, niet rechtstreeks
       - --entrypoints.web.address=:80
       # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
@@ -24,8 +23,14 @@ services:
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
       - "127.0.0.1:8080:8080"   # dashboard zonder login, als reserve: Funnel stuurt alleen naar :80
+    # Traefik zit op het netwerk van elke app. De apps zitten niet op elkaars netwerk.
     networks:
-      - proxy
+      - web-info
+      - web-diary
+      - web-files
+      - web-mods
+      - web-travel
+      - web-auth
       - socket
     labels:
       # Dashboard publiek op /dashboard/, maar achter de login van Authelia.
@@ -63,7 +68,7 @@ services:
     volumes:
       - ./info:/usr/share/nginx/html:ro   # ro = read-only, nginx kan er niets aan veranderen
     networks:
-      - proxy
+      - web-info
     labels:
       - traefik.enable=true
       - traefik.http.routers.info.rule=PathPrefix(`/`)
@@ -84,7 +89,7 @@ services:
     volumes:
       - diary-data:/home/node/trilium-data
     networks:
-      - proxy
+      - web-diary
     labels:
       - traefik.enable=true
       - traefik.http.routers.diary.rule=PathPrefix(`/diary`)
@@ -111,7 +116,7 @@ services:
       - ./filebrowser:/config:ro   # instellingen (filebrowser/config.yaml)
       - files-data:/home/filebrowser/data   # de bestanden + de database van File Browser
     networks:
-      - proxy
+      - web-files
     labels:
       - traefik.enable=true
       - traefik.http.routers.files.rule=PathPrefix(`/files`)
@@ -139,10 +144,12 @@ services:
       timeout: 3s
       retries: 3
     networks:
-      - proxy
+      - web-mods
       - backend
     labels:
       - traefik.enable=true
+      # Twee netwerken: zeg Traefik welk hij moet gebruiken (compose zet "selfhosted_" voor de naam)
+      - traefik.docker.network=selfhosted_web-mods
       - traefik.http.routers.mods.rule=PathPrefix(`/mods`)
       - traefik.http.routers.mods.middlewares=login,mods-slash,mods-strip   # login eerst: niemand komt erin zonder wachtwoord
       # /mods -> /mods/ (anders kloppen de relatieve links in de app niet)
@@ -177,7 +184,7 @@ services:
       - source: authelia-users
         target: /etc/authelia/users.yml
     networks:
-      - proxy
+      - web-auth
     labels:
       - traefik.enable=true
       - traefik.http.routers.auth.rule=PathPrefix(`/auth`)
@@ -223,7 +230,7 @@ services:
       timeout: 3s
       retries: 3
     networks:
-      - proxy
+      - web-travel
     labels:
       - traefik.enable=true
       # Bekijken: iedereen
@@ -290,8 +297,15 @@ services:
     network_mode: none   # heeft geen netwerk nodig
 
 networks:
-  proxy:
-    name: proxy
+  # Elke app heeft een eigen netwerk dat hij alleen met Traefik deelt.
+  # Mod Ledger, Bestanden en de reiskaart rekenen op de login in Traefik: zo kan geen andere
+  # container er rechtstreeks bij en dus niet langs de login (bv. vanuit het dagboek naar mods:3000).
+  web-info:
+  web-diary:
+  web-files:
+  web-mods:
+  web-travel:
+  web-auth:
   backend:
     internal: true   # geen verbinding met internet
   socket:
