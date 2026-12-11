@@ -30,8 +30,6 @@ browser → https://<mijn-pc>.ts.net/mods/ → Tailscale Funnel → Traefik (loc
 | `/dashboard/` | Traefik-dashboard: alle routes, middlewares en diensten (alleen bekijken) | Authelia |
 | `/travel/` | Reiskaart: eigen app, wereldkaart met een heatmap van de steden waar ik geweest ben en de landen in kleur (code in [travel/](travel/)) | bekijken open, bewerken op `/travel/edit` via Authelia |
 
-Op de server zelf staat het dashboard ook zonder login op <http://localhost:8080/dashboard/>, als reserve voor als de login zelf stuk is.
-
 ### Login
 
 - Traefik vraagt bij elk verzoek naar `/mods/`, `/files/` of `/dashboard/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.

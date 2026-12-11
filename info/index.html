@@ -108,7 +108,7 @@
         <li>Elke app zit op een eigen netwerk met alleen Traefik. Ook vanuit een andere container kan dus niemand zonder login bij Mod Ledger, Bestanden of de reiskaart.</li>
         <li>Mod Ledger, Bestanden en het dashboard zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app.</li>
         <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
-        <li>Het Traefik-dashboard staat ook achter Authelia. Zonder login is het alleen op de pc zelf bereikbaar, als reserve.</li>
+        <li>Het Traefik-dashboard staat ook achter Authelia. Een ingang zonder login is er niet.</li>
         <li>Het dagboek heeft zijn eigen login en draait niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
         <li>Wachtwoorden staan niet in Git: lokaal in <code>.env</code>, bij de uitrol in een GitHub-secret. Van mijn wachtwoord staat er alleen een hash.</li>

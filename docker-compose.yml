@@ -18,11 +18,9 @@ services:
       # Funnel stuurt het echte IP van de bezoeker mee (X-Forwarded-For) en meldt dat het HTTPS was.
       # Traefik gooit die headers standaard weg. Vertrouw ze als ze van een intern Docker-adres komen (= via deze pc).
       - --entrypoints.web.forwardedHeaders.trustedIPs=172.16.0.0/12
-      - --api.dashboard=true
-      - --api.insecure=true   # dashboard ook op poort 8080, zonder login: daarom alleen op localhost
+      - --api.dashboard=true   # alleen via de route /dashboard/ hieronder, dus achter de login
     ports:
       - "127.0.0.1:80:80"   # alleen localhost: niet zichtbaar op het netwerk thuis
-      - "127.0.0.1:8080:8080"   # dashboard zonder login, als reserve: Funnel stuurt alleen naar :80
     # Traefik zit op het netwerk van elke app. De apps zitten niet op elkaars netwerk.
     networks:
       - web-info
