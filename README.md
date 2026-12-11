@@ -64,10 +64,27 @@ docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argo
 | 03:00 | `backup` zet de dumps, het dagboek, de bestanden en de reiskaart in één archief, versleutelt het met GPG en schrijft het naar `BACKUP_DIR`. Archieven ouder dan 7 dagen worden verwijderd. |
 
 - `BACKUP_DIR` is een map op de Mac (`/Users/Shared/selfhosted-backups`). Dat beschermt tegen fouten: iets per ongeluk gewist, een update die de database kapotmaakt.
-- Tegen een kapotte of gestolen Mac helpt alleen een kopie ergens anders. Door de versleuteling kan niemand anders de archieven lezen, dus een kopie in de cloud is veilig.
+- Tegen een kapotte of gestolen Mac helpt alleen een kopie ergens anders: zie *Kopie in iCloud Drive* hieronder.
 - Het dagboek maakt daarnaast elke dag zelf een veilige kopie van zijn database (map `backup/` in het volume), die zit ook in het archief.
 - De backup-container leest alles read-only en heeft geen netwerk.
 - Terugzetten is getest op mijn laptop (Windows, dezelfde stappen in PowerShell), nog niet op de Mac zelf: zie [docs/bewijs/restore-test.md](docs/bewijs/restore-test.md).
+
+### Kopie in iCloud Drive (klaar, bewust niet aan)
+
+Een kopie buiten de Mac is één instelling: zet de GitHub-variable `BACKUP_DIR` op een map in iCloud Drive en rol opnieuw uit.
+
+```text
+BACKUP_DIR=/Users/<gebruiker>/Library/Mobile Documents/com~apple~CloudDocs/selfhosted-backups
+```
+
+Dan staat elk archief op de Mac én in iCloud. Door de GPG-versleuteling kan ook Apple de archieven niet lezen. Compose leest dat pad goed (getest met `docker compose config`, ook met de spatie erin).
+
+Ik zet het bewust niet aan:
+
+- De Mac is de computer van het gezin, en iCloud Drive hoort bij hun Apple-account. Daar wil ik hun opslag niet mee vullen.
+- Elke nacht komt er een volledig archief bij en ik bewaar er 7. Zodra er meer foto's en bestanden in `/files/` staan, past dat niet meer in de gratis 5 GB van iCloud en is er een betaald abonnement nodig.
+
+Er staat nu dus geen automatische kopie buiten de Mac. Op een server met mijn eigen Apple-account zou ik dit wel aanzetten.
 
 Meteen een backup maken:
 

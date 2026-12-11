@@ -275,7 +275,7 @@ services:
 
   # ===== Backup van alles, versleuteld =====
   # Elke nacht om 3 uur: de database-dumps, het dagboek, de bestanden en de reiskaart in één archief,
-  # versleuteld met GPG, naar BACKUP_DIR (een map op de server).
+  # versleuteld met GPG, naar BACKUP_DIR (een map op de server; met een map in iCloud Drive ook een kopie buiten de server).
   # Archieven ouder dan 7 dagen worden verwijderd.
   backup:
     image: offen/docker-volume-backup:v2.51.0
