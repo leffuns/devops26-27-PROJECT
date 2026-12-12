@@ -16,7 +16,7 @@ browser → https://angeles.tail152d30.ts.net/mods/ → Tailscale Funnel → Tra
 
 - **Tailscale Funnel** maakt mijn server thuis publiek bereikbaar via HTTPS, met een certificaat van Tailscale. Op mijn router staat geen enkele poort open.
 - **Traefik** luistert alleen op localhost, verdeelt het verkeer op basis van het pad en stuurt bezoekers zonder login naar Authelia.
-- **Netwerken:** elke app heeft een eigen netwerk dat hij alleen met Traefik deelt. Een app kan dus niet rechtstreeks bij een andere app, en zo ook niet langs de login. De database zit op een intern netwerk zonder internet (`backend`).
+- **Netwerken:** elke app heeft een eigen netwerk dat hij alleen met Traefik deelt. Een app kan dus niet rechtstreeks bij een andere app, en zo ook niet langs de login. De database zit op een intern netwerk zonder internet (`backend`), samen met Mod Ledger en `db-backup`.
 
 ## De server
 
@@ -114,7 +114,7 @@ Op de server, in Terminal. Er staat daar geen `.env` (de waarden komen van GitHu
    docker start selfhosted-mods-1
    ```
 
-3. Dagboek of bestanden terugzetten (voorbeeld voor het dagboek):
+3. Dagboek, bestanden of reiskaart terugzetten (voorbeeld voor het dagboek; vervang `diary` door `files` of `travel` voor de andere twee):
 
    ```sh
    docker stop selfhosted-diary-1

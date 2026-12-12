@@ -30,7 +30,7 @@ Traefik stuurt `/travel/` door naar poort 3000 en haalt `/travel` van het adres 
 - **Geen kaarttegels** van een andere website: alleen de omtrek van de landen (`public/geo/countries-v1.json`, 344 kB, gecomprimeerd ~110 kB). Gewone webkaarten laden tientallen afbeeldingen per zoomstap.
 - **Weinig bestanden** (9 bij het eerste bezoek), en `vendor/` en `geo/` mag de browser een jaar bewaren. De rest vraagt hij na met een ETag (meestal "304: niets veranderd").
 - **Canvas**: alle landen en de heatmap worden als één tekening gemaakt, niet als 240 losse vormen.
-- **Zoeken op de server**: de lijst met 34 000 steden blijft op de server, de browser krijgt alleen de 8 beste resultaten (0 tot 10 ms).
+- **Zoeken op de server**: de lijst met 34 000 steden blijft op de server, de browser krijgt alleen de 8 beste resultaten (ongeveer 10 à 15 ms).
 - **Mijn gegevens** in één klein bestand (`/data/places.json` in het volume `travel-data`, zit in de nachtelijke backup). Voor een paar honderd steden is een database overbodig.
 
 ## API
