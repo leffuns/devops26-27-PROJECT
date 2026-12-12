@@ -36,9 +36,18 @@ services:
       - web-travel
       - socket
     labels:
+      - traefik.enable=true
+      # Middleware "login" (voor /mods, /files, /dashboard en /travel/edit): vraag Authelia of de bezoeker ingelogd is.
+      # Hij staat hier bij Traefik en niet bij Authelia, zodat hij altijd bestaat. Is Authelia even weg (bv. tijdens
+      # een uitrol), dan geeft Traefik een foutmelding en komt niemand erdoor. Stond hij bij Authelia, dan verdween
+      # hij mee, en dan vielen wijzigingen aan de reiskaart terug op de publieke route, zonder login.
+      - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
+      # Geef door dat de bezoeker via HTTPS kwam. Een bezoeker kan die headers ook zelf meesturen.
+      # Daarom heeft Authelia één regel voor het hele adres en beslist Traefik welke paden publiek zijn:
+      # zet nooit regels per pad in Authelia.
+      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true
       # Dashboard op /dashboard/, achter de login van Authelia.
       # Het dashboard haalt zijn gegevens op via /api, dus dat pad hoort erbij.
-      - traefik.enable=true
       - traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)
       - traefik.http.routers.dashboard.service=api@internal
       - traefik.http.routers.dashboard.middlewares=login,dashboard-slash
@@ -92,13 +101,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.auth.rule=PathPrefix(`/auth`)
       - traefik.http.services.auth.loadbalancer.server.port=9091
-      # Middleware "login" (voor /mods, /files, /dashboard en /travel/edit): vraag Authelia of de bezoeker
-      # ingelogd is. Draait Authelia niet, dan bestaat "login" niet en blijven die routes dicht.
-      - traefik.http.middlewares.login.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth
-      # Geef door dat de bezoeker via HTTPS kwam. Een bezoeker kan die headers ook zelf meesturen.
-      # Daarom heeft Authelia één regel voor het hele adres en beslist Traefik welke paden publiek zijn:
-      # zet nooit regels per pad in Authelia.
-      - traefik.http.middlewares.login.forwardauth.trustForwardHeader=true
+      # De middleware "login" die Authelia gebruikt, staat bij Traefik (zie daar).
 
   # ===== Infopagina =====
   # Statische pagina die mijn setup uitlegt. nginx toont gewoon de bestanden uit ./info.

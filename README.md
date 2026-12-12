@@ -44,6 +44,7 @@ Vijf diensten (infopagina, Mod Ledger, dagboek, bestanden, reiskaart), plus de l
 
 - Traefik vraagt bij elk verzoek naar `/mods/`, `/files/` of `/dashboard/` aan Authelia of de bezoeker ingelogd is. Zo niet, dan komt die eerst op de loginpagina `/auth/`.
 - Bij de reiskaart mag iedereen kijken. `/travel/edit` en elk verzoek dat iets verandert (alles behalve GET) gaan langs Authelia. De app zelf heeft dus geen login-code.
+- Draait Authelia even niet (bv. tijdens een uitrol), dan geeft Traefik een foutmelding en blijven de beveiligde paden dicht. Daarom staat de middleware `login` bij Traefik, niet bij Authelia.
 - Authelia heeft één regel voor het hele adres: inloggen. Welke paden publiek zijn, beslist Traefik (alleen die routes gebruiken de middleware `login`). Zet dus nooit regels per pad in Authelia: Authelia leest het pad uit headers die een bezoeker zelf kan meesturen.
 - Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd (per gebruiker, niet per IP-adres).
 - Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.

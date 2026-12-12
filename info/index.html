@@ -107,7 +107,7 @@
         <li>Traefik krijgt geen toegang tot <code>docker.sock</code>. Een socket-proxy laat alleen "containers bekijken" door, dus ook als Traefik gehackt wordt, kan het geen containers starten.</li>
         <li>De database heeft geen poorten en geen route in Traefik.</li>
         <li>Elke app zit op een eigen netwerk met alleen Traefik. Ook vanuit een andere container kan dus niemand zonder login bij Mod Ledger, Bestanden of de reiskaart.</li>
-        <li>Mod Ledger, Bestanden, het Traefik-dashboard en het bewerken van de reiskaart zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app. Een andere ingang zonder login is er niet.</li>
+        <li>Mod Ledger, Bestanden, het Traefik-dashboard en het bewerken van de reiskaart zitten achter Authelia. Traefik vraagt bij elk verzoek eerst aan Authelia of je ingelogd bent: zonder login komt een verzoek niet eens bij de app. Een andere ingang zonder login is er niet. Draait Authelia even niet (bv. tijdens een uitrol), dan blijft alles dicht: Traefik geeft dan een foutmelding.</li>
         <li>Wie 3 keer een fout wachtwoord geeft, wordt 5 minuten geblokkeerd. Zo kan niemand wachtwoorden blijven proberen.</li>
         <li>Het dagboek heeft zijn eigen login. Mod Ledger, de reiskaart, het dagboek en Authelia draaien niet als root.</li>
         <li>Geen enkele container kan zichzelf extra rechten geven (<code>no-new-privileges</code>).</li>
