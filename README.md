@@ -143,7 +143,7 @@ Bij elke push naar `main` ([deploy.yml](.github/workflows/deploy.yml)):
 1. **test**: de tests van Mod Ledger draaien bij GitHub zelf (`npm test` in [mods/](mods/)).
 2. **deploy**: alleen als de tests slagen. De server haalt de nieuwste versies van de images op (`docker compose pull` en `docker compose build --pull`, zodat beveiligingsupdates binnenkomen) en herstart wat veranderd is (`docker compose up -d`).
 
-Alle uitrols met hun log: [Actions → Deploy](https://github.com/leffuns/devops26-27-PROJECT/actions/workflows/deploy.yml).
+Alle uitrols met hun log: [Actions → Deploy](https://github.com/leffuns/devops26-27-PROJECT/actions/workflows/deploy.yml). GitHub bewaart die logs maar 90 dagen, daarom staat de log van één uitrol ook in [docs/bewijs/uitrol-log.txt](docs/bewijs/uitrol-log.txt).
 
 De uitrol gebeurt via een *self-hosted runner*: een programma van GitHub op mijn server dat zelf werk ophaalt bij GitHub. Er hoeft dus geen poort open voor.
 

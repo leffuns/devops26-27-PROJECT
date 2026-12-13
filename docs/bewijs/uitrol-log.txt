@@ -1,0 +1,514 @@
+# Log van één automatische uitrol: run 48934937177, commit 1d7cec0, 12 december 2026.
+# Gedownload met: gh run view 48934937177 --log (GitHub bewaart logs maar 90 dagen).
+# Eerst de job test (bij GitHub), dan de job deploy (op mijn Mac). Geheimen toont GitHub als ***.
+
+test	UNKNOWN STEP	﻿2026-12-12T05:12:31.1248336Z Current runner version: '2.338.2'
+test	UNKNOWN STEP	2026-12-12T05:12:31.1274092Z ##[group]Runner Image Provisioner
+test	UNKNOWN STEP	2026-12-12T05:12:31.1274986Z Hosted Compute Agent
+test	UNKNOWN STEP	2026-12-12T05:12:31.1275675Z Version: 20261111.635
+test	UNKNOWN STEP	2026-12-12T05:12:31.1276307Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test	UNKNOWN STEP	2026-12-12T05:12:31.1277078Z Build Date: 2026-11-11T01:49:01Z
+test	UNKNOWN STEP	2026-12-12T05:12:31.1277781Z Worker ID: {506d5cdd-68c7-4a10-bf07-97ee2ebf1a0c}
+test	UNKNOWN STEP	2026-12-12T05:12:31.1278539Z Region: westus
+test	UNKNOWN STEP	2026-12-12T05:12:31.1279143Z Cloud: Azure
+test	UNKNOWN STEP	2026-12-12T05:12:31.1279671Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:31.1281160Z ##[group]Operating System
+test	UNKNOWN STEP	2026-12-12T05:12:31.1282185Z Ubuntu
+test	UNKNOWN STEP	2026-12-12T05:12:31.1282746Z 26.04.1
+test	UNKNOWN STEP	2026-12-12T05:12:31.1283312Z LTS
+test	UNKNOWN STEP	2026-12-12T05:12:31.1283814Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:31.1284341Z ##[group]Runner Image
+test	UNKNOWN STEP	2026-12-12T05:12:31.1284999Z Image: ubuntu-26.04
+test	UNKNOWN STEP	2026-12-12T05:12:31.1285633Z Version: 20261129.15.1
+test	UNKNOWN STEP	2026-12-12T05:12:31.1286894Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+test	UNKNOWN STEP	2026-12-12T05:12:31.1288413Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+test	UNKNOWN STEP	2026-12-12T05:12:31.1289522Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:31.1290606Z ##[group]GITHUB_TOKEN Permissions
+test	UNKNOWN STEP	2026-12-12T05:12:31.1292978Z Contents: read
+test	UNKNOWN STEP	2026-12-12T05:12:31.1293581Z Metadata: read
+test	UNKNOWN STEP	2026-12-12T05:12:31.1294651Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:31.1296857Z Secret source: Actions
+test	UNKNOWN STEP	2026-12-12T05:12:31.1297884Z Cache mode: write
+test	UNKNOWN STEP	2026-12-12T05:12:31.1298578Z Prepare workflow directory
+test	UNKNOWN STEP	2026-12-12T05:12:31.1639836Z Prepare all required actions
+test	UNKNOWN STEP	2026-12-12T05:12:31.1723106Z Getting action download info
+test	UNKNOWN STEP	2026-12-12T05:12:31.5937642Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+test	UNKNOWN STEP	2026-12-12T05:12:31.7164964Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+test	UNKNOWN STEP	2026-12-12T05:12:32.1772253Z Complete job name: test
+test	UNKNOWN STEP	2026-12-12T05:12:32.2624156Z ##[group]Run actions/checkout@v5
+test	UNKNOWN STEP	2026-12-12T05:12:32.2625069Z with:
+test	UNKNOWN STEP	2026-12-12T05:12:32.2625539Z   repository: leffuns/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:32.2629344Z   token: ***
+test	UNKNOWN STEP	2026-12-12T05:12:32.2629784Z   ssh-strict: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2630240Z   ssh-user: git
+test	UNKNOWN STEP	2026-12-12T05:12:32.2630685Z   persist-credentials: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2631174Z   clean: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2631787Z   sparse-checkout-cone-mode: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2632320Z   fetch-depth: 1
+test	UNKNOWN STEP	2026-12-12T05:12:32.2632758Z   fetch-tags: false
+test	UNKNOWN STEP	2026-12-12T05:12:32.2633202Z   show-progress: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2633648Z   lfs: false
+test	UNKNOWN STEP	2026-12-12T05:12:32.2634065Z   submodules: false
+test	UNKNOWN STEP	2026-12-12T05:12:32.2634520Z   set-safe-directory: true
+test	UNKNOWN STEP	2026-12-12T05:12:32.2635037Z   allow-unsafe-pr-checkout: false
+test	UNKNOWN STEP	2026-12-12T05:12:32.2635819Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:32.5767232Z Syncing repository: leffuns/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:32.5769099Z ##[group]Getting Git version info
+test	UNKNOWN STEP	2026-12-12T05:12:32.5770166Z Working directory is '/home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT'
+test	UNKNOWN STEP	2026-12-12T05:12:32.5772203Z [command]/usr/bin/git version
+test	UNKNOWN STEP	2026-12-12T05:12:32.5788227Z git version 2.56.1
+test	UNKNOWN STEP	2026-12-12T05:12:32.5812102Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:32.5829907Z Temporarily overriding HOME='/home/runner/work/_temp/5af73707-1f4b-4b0e-a778-f6e238f645d1' before making global git config changes
+test	UNKNOWN STEP	2026-12-12T05:12:32.5835455Z Adding repository directory to the temporary git global config as a safe directory
+test	UNKNOWN STEP	2026-12-12T05:12:32.5837575Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:32.5909213Z Deleting the contents of '/home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT'
+test	UNKNOWN STEP	2026-12-12T05:12:32.5912311Z ##[group]Initializing the repository
+test	UNKNOWN STEP	2026-12-12T05:12:32.5917747Z [command]/usr/bin/git init /home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:32.6039351Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	UNKNOWN STEP	2026-12-12T05:12:32.6041842Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	UNKNOWN STEP	2026-12-12T05:12:32.6042918Z hint: to use in all of your new repositories, which will suppress this warning,
+test	UNKNOWN STEP	2026-12-12T05:12:32.6043682Z hint: call:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6044083Z hint:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6044595Z hint: 	git config --global init.defaultBranch <name>
+test	UNKNOWN STEP	2026-12-12T05:12:32.6045570Z hint:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6046257Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	UNKNOWN STEP	2026-12-12T05:12:32.6047196Z hint: 'development'. The just-created branch can be renamed via this command:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6047938Z hint:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6048362Z hint: 	git branch -m <name>
+test	UNKNOWN STEP	2026-12-12T05:12:32.6048840Z hint:
+test	UNKNOWN STEP	2026-12-12T05:12:32.6049798Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	UNKNOWN STEP	2026-12-12T05:12:32.6056363Z Initialized empty Git repository in /home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT/.git/
+test	UNKNOWN STEP	2026-12-12T05:12:32.6069180Z [command]/usr/bin/git remote add origin https://github.com/leffuns/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:32.6133694Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:32.6135139Z ##[group]Disabling automatic garbage collection
+test	UNKNOWN STEP	2026-12-12T05:12:32.6141951Z [command]/usr/bin/git config --local gc.auto 0
+test	UNKNOWN STEP	2026-12-12T05:12:32.6174548Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:32.6175853Z ##[group]Setting up auth
+test	UNKNOWN STEP	2026-12-12T05:12:32.6182180Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	UNKNOWN STEP	2026-12-12T05:12:32.6231846Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	UNKNOWN STEP	2026-12-12T05:12:32.6793421Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	UNKNOWN STEP	2026-12-12T05:12:32.6834050Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	UNKNOWN STEP	2026-12-12T05:12:32.7112472Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	UNKNOWN STEP	2026-12-12T05:12:32.7147988Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	UNKNOWN STEP	2026-12-12T05:12:32.7426320Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	UNKNOWN STEP	2026-12-12T05:12:32.7466825Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:32.7467746Z ##[group]Fetching the repository
+test	UNKNOWN STEP	2026-12-12T05:12:32.7477242Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1d7cec004b8522a2387011646841245eca88d585:refs/remotes/origin/main
+test	UNKNOWN STEP	2026-12-12T05:12:33.2498556Z From https://github.com/leffuns/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:33.2500097Z  * [new ref]         1d7cec004b8522a2387011646841245eca88d585 -> origin/main
+test	UNKNOWN STEP	2026-12-12T05:12:33.2504526Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:33.2506076Z ##[group]Determining the checkout info
+test	UNKNOWN STEP	2026-12-12T05:12:33.2507943Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:33.2512942Z [command]/usr/bin/git sparse-checkout disable
+test	UNKNOWN STEP	2026-12-12T05:12:33.2572781Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	UNKNOWN STEP	2026-12-12T05:12:33.2604236Z ##[group]Checking out the ref
+test	UNKNOWN STEP	2026-12-12T05:12:33.2608198Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+test	UNKNOWN STEP	2026-12-12T05:12:33.2951080Z Switched to a new branch 'main'
+test	UNKNOWN STEP	2026-12-12T05:12:33.2957177Z branch 'main' set up to track 'origin/main'.
+test	UNKNOWN STEP	2026-12-12T05:12:33.2965767Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:33.3018701Z [command]/usr/bin/git log -1 --format=%H
+test	UNKNOWN STEP	2026-12-12T05:12:33.3045623Z 1d7cec004b8522a2387011646841245eca88d585
+test	UNKNOWN STEP	2026-12-12T05:12:33.3454204Z ##[group]Run actions/setup-node@v7
+test	UNKNOWN STEP	2026-12-12T05:12:33.3455419Z with:
+test	UNKNOWN STEP	2026-12-12T05:12:33.3456211Z   node-version: 24
+test	UNKNOWN STEP	2026-12-12T05:12:33.3457105Z   check-latest: false
+test	UNKNOWN STEP	2026-12-12T05:12:33.3458016Z   allow-alpha: false
+test	UNKNOWN STEP	2026-12-12T05:12:33.3468318Z   token: ***
+test	UNKNOWN STEP	2026-12-12T05:12:33.3469447Z   package-manager-cache: true
+test	UNKNOWN STEP	2026-12-12T05:12:33.3470491Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:33.5428504Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+test	UNKNOWN STEP	2026-12-12T05:12:34.5459200Z ##[group]Environment details
+test	UNKNOWN STEP	2026-12-12T05:12:36.9848409Z node: v24.22.3
+test	UNKNOWN STEP	2026-12-12T05:12:36.9849071Z npm: 11.19.1
+test	UNKNOWN STEP	2026-12-12T05:12:36.9849528Z yarn: 1.22.22
+test	UNKNOWN STEP	2026-12-12T05:12:36.9850505Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:37.0098089Z ##[group]Run npm ci
+test	UNKNOWN STEP	2026-12-12T05:12:37.0098518Z ^[[36;1mnpm ci^[[0m
+test	UNKNOWN STEP	2026-12-12T05:12:37.0098816Z ^[[36;1mnpm test^[[0m
+test	UNKNOWN STEP	2026-12-12T05:12:37.0214493Z shell: /usr/bin/bash -e {0}
+test	UNKNOWN STEP	2026-12-12T05:12:37.0214843Z ##[endgroup]
+test	UNKNOWN STEP	2026-12-12T05:12:39.3810816Z 
+test	UNKNOWN STEP	2026-12-12T05:12:39.3818347Z added 79 packages, and audited 80 packages in 2s
+test	UNKNOWN STEP	2026-12-12T05:12:39.3818935Z 
+test	UNKNOWN STEP	2026-12-12T05:12:39.3820980Z 31 packages are looking for funding
+test	UNKNOWN STEP	2026-12-12T05:12:39.3821770Z   run `npm fund` for details
+test	UNKNOWN STEP	2026-12-12T05:12:39.3824892Z 
+test	UNKNOWN STEP	2026-12-12T05:12:39.3825173Z found 0 vulnerabilities
+test	UNKNOWN STEP	2026-12-12T05:12:39.5312959Z 
+test	UNKNOWN STEP	2026-12-12T05:12:39.5313651Z > mods@1.0.0 test
+test	UNKNOWN STEP	2026-12-12T05:12:39.5314028Z > node --test
+test	UNKNOWN STEP	2026-12-12T05:12:39.5314187Z 
+test	UNKNOWN STEP	2026-12-12T05:12:39.6798950Z ✔ geen problemen als alles klopt (5.55164ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6822737Z ✔ vereiste die uit staat geeft "missing" (0.296394ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6826976Z ✔ een mod die zelf uit staat, geeft geen problemen (0.231743ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6828378Z ✔ vereiste die later laadt geeft "order" (0.194053ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6830126Z ✔ conflict wordt maar één keer gemeld, en alleen als beide aan staan (0.25667ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6831930Z ✔ fouten komen vóór waarschuwingen (0.234809ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6833178Z ✔ kringloop herkennen (0.250218ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6834713Z ✔ automatisch sorteren zet vereisten eerst en laat de rest staan (0.325268ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6836591Z ✔ automatisch sorteren verandert niets aan een geldige volgorde (0.291735ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6838347Z ✔ automatisch sorteren blijft niet hangen bij een kringloop (0.317172ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6839945Z ✔ parseMod maakt invoer netjes (0.530381ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6841278Z ✔ parseMod weigert foute velden (0.562701ms)
+test	UNKNOWN STEP	2026-12-12T05:12:39.6930884Z ℹ tests 12
+test	UNKNOWN STEP	2026-12-12T05:12:39.6931320Z ℹ suites 0
+test	UNKNOWN STEP	2026-12-12T05:12:39.6932341Z ℹ pass 12
+test	UNKNOWN STEP	2026-12-12T05:12:39.6932732Z ℹ fail 0
+test	UNKNOWN STEP	2026-12-12T05:12:39.6933001Z ℹ cancelled 0
+test	UNKNOWN STEP	2026-12-12T05:12:39.6933246Z ℹ skipped 0
+test	UNKNOWN STEP	2026-12-12T05:12:39.6933535Z ℹ todo 0
+test	UNKNOWN STEP	2026-12-12T05:12:39.6933804Z ℹ duration_ms 100.444849
+test	UNKNOWN STEP	2026-12-12T05:12:39.7167955Z Post job cleanup.
+test	UNKNOWN STEP	2026-12-12T05:12:39.8496015Z Post job cleanup.
+test	UNKNOWN STEP	2026-12-12T05:12:39.9445053Z [command]/usr/bin/git version
+test	UNKNOWN STEP	2026-12-12T05:12:39.9490002Z git version 2.56.1
+test	UNKNOWN STEP	2026-12-12T05:12:39.9533325Z Temporarily overriding HOME='/home/runner/work/_temp/42c5c6ab-69d7-43b4-bd82-95ed7fabc3f8' before making global git config changes
+test	UNKNOWN STEP	2026-12-12T05:12:39.9535223Z Adding repository directory to the temporary git global config as a safe directory
+test	UNKNOWN STEP	2026-12-12T05:12:39.9539444Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/devops26-27-PROJECT/devops26-27-PROJECT
+test	UNKNOWN STEP	2026-12-12T05:12:39.9589702Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	UNKNOWN STEP	2026-12-12T05:12:39.9632490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	UNKNOWN STEP	2026-12-12T05:12:39.9978658Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	UNKNOWN STEP	2026-12-12T05:12:40.0007132Z http.https://github.com/.extraheader
+test	UNKNOWN STEP	2026-12-12T05:12:40.0020929Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	UNKNOWN STEP	2026-12-12T05:12:40.0057305Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	UNKNOWN STEP	2026-12-12T05:12:40.0375993Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	UNKNOWN STEP	2026-12-12T05:12:40.0415119Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	UNKNOWN STEP	2026-12-12T05:12:40.0838133Z Cleaning up orphan processes
+deploy	UNKNOWN STEP	﻿2026-12-12T05:12:46.5538700Z Current runner version: '2.338.2'
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5553760Z Runner name: 'The-Family'
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5558370Z Runner group name: 'Default'
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5560190Z Machine name: 'The-Family'
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5567510Z ##[group]GITHUB_TOKEN Permissions
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5570050Z Contents: read
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5570620Z Metadata: read
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5571100Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5574230Z Secret source: Actions
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5576490Z Cache mode: write
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.5578420Z Prepare workflow directory
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.6399710Z Prepare all required actions
+deploy	UNKNOWN STEP	2026-12-12T05:12:46.6456090Z Getting action download info
+deploy	UNKNOWN STEP	2026-12-12T05:12:47.3361860Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.0213780Z Complete job name: deploy
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1218870Z ##[group]Run actions/checkout@v5
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1219940Z with:
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1220500Z   repository: leffuns/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1225130Z   token: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1225650Z   ssh-strict: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1226170Z   ssh-user: git
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1226710Z   persist-credentials: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1227300Z   clean: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1227860Z   sparse-checkout-cone-mode: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1228530Z   fetch-depth: 1
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1229070Z   fetch-tags: false
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1229580Z   show-progress: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1230200Z   lfs: false
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1230740Z   submodules: false
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1231290Z   set-safe-directory: true
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1231930Z   allow-unsafe-pr-checkout: false
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1232970Z env:
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1233520Z   POSTGRES_PASSWORD: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1234350Z   LOGIN_PASSWORD_HASH: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1235360Z   AUTHELIA_SESSION_SECRET: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1236370Z   AUTHELIA_STORAGE_ENCRYPTION_KEY: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1237200Z   BACKUP_PASSPHRASE: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1237780Z   BACKUP_DIR: /Users/Shared/selfhosted-backups
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1238480Z   PUBLIC_HOST: angeles.tail152d30.ts.net
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.1239130Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.2819720Z Syncing repository: leffuns/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.2824970Z ##[group]Getting Git version info
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.2827120Z Working directory is '/Users/family/actions-runner/_work/devops26-27-PROJECT/devops26-27-PROJECT'
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.2828930Z [command]/usr/bin/git version
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3217110Z git version 2.50.1 (Apple Git-155)
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3239680Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3255550Z Temporarily overriding HOME='/Users/family/actions-runner/_work/_temp/83188c2f-5e3a-4c18-a95f-0656fed90f8c' before making global git config changes
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3257660Z Adding repository directory to the temporary git global config as a safe directory
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3259580Z [command]/usr/bin/git config --global --add safe.directory /Users/family/actions-runner/_work/devops26-27-PROJECT/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.3662300Z [command]/usr/bin/git config --local --get remote.origin.url
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4021660Z https://github.com/leffuns/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4038390Z ##[group]Removing previously created refs, to avoid conflicts
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4070540Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4384840Z refs/heads/main
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4403350Z [command]/usr/bin/git checkout --detach
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.4860570Z HEAD is now at f214991 Uitrol haalt de nieuwste versies van de images op
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.5286330Z [command]/usr/bin/git branch --delete --force main
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.5642090Z Deleted branch main (was f214991).
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.6007810Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.6008990Z [command]/usr/bin/git submodule status
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.8566850Z ##[group]Cleaning the repository
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.8585620Z [command]/usr/bin/git clean -ffdx
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.8957440Z [command]/usr/bin/git reset --hard HEAD
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9350510Z HEAD is now at f214991 Uitrol haalt de nieuwste versies van de images op
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9359520Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9360510Z ##[group]Disabling automatic garbage collection
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9364650Z [command]/usr/bin/git config --local gc.auto 0
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9711740Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9714140Z ##[group]Setting up auth
+deploy	UNKNOWN STEP	2026-12-12T05:12:48.9717180Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.0102010Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.2223950Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.2566670Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.4754320Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.5094560Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.7374680Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.7726230Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.7727800Z ##[group]Fetching the repository
+deploy	UNKNOWN STEP	2026-12-12T05:12:49.7732170Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1d7cec004b8522a2387011646841245eca88d585:refs/remotes/origin/main
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3377290Z From https://github.com/leffuns/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3380570Z  + f214991...1d7cec0 1d7cec004b8522a2387011646841245eca88d585 -> origin/main  (forced update)
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3506890Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3509030Z ##[group]Determining the checkout info
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3509670Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3510100Z [command]/usr/bin/git sparse-checkout disable
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.3847510Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4177600Z ##[group]Checking out the ref
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4179430Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4531950Z Warning: you are leaving 1 commit behind, not connected to
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4532550Z any of your branches:
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4533090Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4533370Z   f214991 Uitrol haalt de nieuwste versies van de images op
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4533730Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4534160Z If you want to keep it by creating a new branch, this may be a good time
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4534720Z to do so with:
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4534950Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4535120Z  git branch <new-branch-name> f214991
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4535350Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4557400Z Switched to a new branch 'main'
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4560910Z branch 'main' set up to track 'origin/main'.
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4571390Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.4923980Z [command]/usr/bin/git log -1 --format=%H
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5253170Z 1d7cec004b8522a2387011646841245eca88d585
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5645160Z ##[group]Run docker compose pull --ignore-buildable
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5646620Z ^[[36;1mdocker compose pull --ignore-buildable^[[0m
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5646990Z ^[[36;1mdocker compose build --pull^[[0m
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5673650Z shell: /bin/bash -e {0}
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5673970Z env:
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5675940Z   POSTGRES_PASSWORD: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5676500Z   LOGIN_PASSWORD_HASH: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5677100Z   AUTHELIA_SESSION_SECRET: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5677560Z   AUTHELIA_STORAGE_ENCRYPTION_KEY: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5677990Z   BACKUP_PASSPHRASE: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5678310Z   BACKUP_DIR: /Users/Shared/selfhosted-backups
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5679040Z   PUBLIC_HOST: angeles.tail152d30.ts.net
+deploy	UNKNOWN STEP	2026-12-12T05:12:50.5679380Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1962390Z  travel Skipped No image to be pulled
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1966420Z  mods Skipped No image to be pulled
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1966940Z  Image tecnativa/docker-socket-proxy:v0.5.0 Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1971910Z  Image nginx:1.30-alpine Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1972410Z  Image offen/docker-volume-backup:v2.51.0 Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1972940Z  Image prodrigestivill/postgres-backup-local:17-alpine Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1973370Z  Image authelia/authelia:4.39.28 Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1973730Z  Image postgres:17-alpine Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1974130Z  Image triliumnext/trilium:v0.108.0 Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1974540Z  Image gtstef/filebrowser:2.1.0-stable-slim Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:51.1974960Z  Image traefik:v3.6 Pulling 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.5310780Z  Image nginx:1.30-alpine Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.5313250Z  Image triliumnext/trilium:v0.108.0 Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.5320920Z  Image tecnativa/docker-socket-proxy:v0.5.0 Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.6578170Z  Image traefik:v3.6 Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.6610290Z  Image offen/docker-volume-backup:v2.51.0 Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.6651410Z  Image prodrigestivill/postgres-backup-local:17-alpine Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.8431820Z  Image authelia/authelia:4.39.28 Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.8505610Z  Image postgres:17-alpine Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:52.8509390Z  Image gtstef/filebrowser:2.1.0-stable-slim Pulled 
+deploy	UNKNOWN STEP	2026-12-12T05:12:53.5904700Z  Image selfhosted-travel Building 
+deploy	UNKNOWN STEP	2026-12-12T05:12:53.5905170Z  Image selfhosted-mods Building 
+deploy	UNKNOWN STEP	2026-12-12T05:12:53.7676710Z #1 [internal] load local bake definitions
+deploy	UNKNOWN STEP	2026-12-12T05:12:53.9197460Z #1 reading from stdin 1.18kB done
+deploy	UNKNOWN STEP	2026-12-12T05:12:53.9197860Z #1 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3160100Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3161030Z #2 [mods internal] load build definition from Dockerfile
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3162130Z #2 transferring dockerfile: 355B done
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3162950Z #2 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3163300Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3163760Z #3 [travel internal] load build definition from Dockerfile
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3164690Z #3 transferring dockerfile: 590B done
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3165400Z #3 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3165750Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:54.3166270Z #4 [travel internal] load metadata for docker.io/library/node:24-alpine
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1605980Z #4 DONE 0.9s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1606490Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1606770Z #5 [travel internal] load .dockerignore
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1607440Z #5 transferring context: 94B done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1608100Z #5 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1608390Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1608620Z #6 [mods internal] load .dockerignore
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1613820Z #6 transferring context: 98B done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1614490Z #6 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1621870Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1622180Z #7 [mods internal] load build context
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1622900Z #7 transferring context: 1.02kB done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1627590Z #7 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1628100Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1632110Z #8 [mods 1/6] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1635160Z #8 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1636510Z #8 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1636770Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1636980Z #9 [mods 4/6] RUN npm ci --omit=dev
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1637640Z #9 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1637880Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1638100Z #10 [mods 5/6] COPY src ./src
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1638660Z #10 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1638870Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1639180Z #11 [mods 3/6] COPY package.json package-lock.json ./
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1639860Z #11 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1640090Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1640320Z #12 [mods 6/6] COPY public ./public
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1640940Z #12 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1641190Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1641430Z #13 [travel internal] load build context
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1642370Z #13 transferring context: 910B done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1642960Z #13 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1643390Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1643660Z #14 [travel 3/8] COPY package.json package-lock.json ./
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1644380Z #14 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1644630Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1644830Z #15 [travel 5/8] COPY src ./src
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1645370Z #15 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1645620Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1645830Z #16 [travel 7/8] COPY public ./public
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1646390Z #16 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1646640Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1646900Z #17 [travel 4/8] RUN npm ci --omit=dev
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1647520Z #17 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1647780Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1648050Z #18 [travel 2/6] WORKDIR /app
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1648620Z #18 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1649860Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1650150Z #19 [travel 6/8] COPY geodata ./geodata
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1651010Z #19 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1651230Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1651530Z #20 [travel 8/8] RUN mkdir /data && chown node:node /data
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1652230Z #20 CACHED
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1652540Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1652760Z #21 [mods] exporting to image
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1653320Z #21 exporting layers done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1655110Z #21 exporting manifest sha256:b31f620e6f5a6feff0fec4bc220158f7c5debb18b6cbe375d8d273b8eaeff7a2 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1656500Z #21 exporting config sha256:0b5af3e205adba6bb496d49547c0293ca36f46a5b10dc812750af328f7d82ecb done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1657970Z #21 exporting attestation manifest sha256:e36b00b816cea402d6102b56ced3e8514c1f8b44d0edc5f8c2b09be4b9221f4a done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1659490Z #21 exporting manifest list sha256:00de3d0937fa1592d4749f306487305c8cb90a310c87260d71a473b835944ac3 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1708280Z #21 naming to docker.io/library/selfhosted-mods:latest done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1709810Z #21 unpacking to docker.io/library/selfhosted-mods:latest done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1710970Z #21 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1711450Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1712010Z #22 [travel] exporting to image
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1713040Z #22 exporting layers done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1714680Z #22 exporting manifest sha256:b468c579c678d7d788b4c26485e45af6d1a8f84ef1d1ccb41bbff0dcca9183d1 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1717170Z #22 exporting config sha256:8ae3ce4efb0107a424268f7044aebbd43598bcbdfe93f2b42f247e9db7478ffd done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1719700Z #22 exporting attestation manifest sha256:b0a9462179b8bcb317146188821643c55cf7c48c853b64e3665519d541e246a9 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1722370Z #22 exporting manifest list sha256:254ea26cb7a2a7519bb4e7ea38d3bcfd7f0b656c25e6d44b43b1a6c00b696b76 done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1724430Z #22 naming to docker.io/library/selfhosted-travel:latest done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1726070Z #22 unpacking to docker.io/library/selfhosted-travel:latest done
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1727160Z #22 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1727570Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1728040Z #23 [travel] resolving provenance for metadata file
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1914690Z #23 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1914950Z 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1915120Z #24 [mods] resolving provenance for metadata file
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.1915440Z #24 DONE 0.0s
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2008080Z  Image selfhosted-travel Built 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2077760Z  Image selfhosted-mods Built 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2863540Z ##[group]Run docker compose up -d --remove-orphans --wait
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2864110Z ^[[36;1mdocker compose up -d --remove-orphans --wait^[[0m
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2876110Z shell: /bin/bash -e {0}
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2876390Z env:
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2878730Z   POSTGRES_PASSWORD: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2879200Z   LOGIN_PASSWORD_HASH: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2879650Z   AUTHELIA_SESSION_SECRET: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2880110Z   AUTHELIA_STORAGE_ENCRYPTION_KEY: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2880470Z   BACKUP_PASSPHRASE: ***
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2880760Z   BACKUP_DIR: /Users/Shared/selfhosted-backups
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2881060Z   PUBLIC_HOST: angeles.tail152d30.ts.net
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.2881420Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5599230Z  Container selfhosted-diary-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5599640Z  Container selfhosted-travel-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5599970Z  Container selfhosted-files-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5600280Z  Container selfhosted-db-backup-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5600870Z  Container selfhosted-mods-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5601200Z  Container selfhosted-db-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5601500Z  Container selfhosted-backup-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5601840Z  Container selfhosted-socket-proxy-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5602170Z  Container selfhosted-info-1 Running 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5602580Z  Container selfhosted-authelia-1 Recreate 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.5602900Z  Container selfhosted-traefik-1 Recreate 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.7153970Z  Container selfhosted-authelia-1 Recreated 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.9223170Z  Container selfhosted-traefik-1 Recreated 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.9224030Z  Container selfhosted-traefik-1 Starting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.9224690Z  Container selfhosted-authelia-1 Starting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.9225570Z  Container selfhosted-db-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:55.9241600Z  Container selfhosted-db-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.0002210Z  Container selfhosted-traefik-1 Started 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.0634620Z  Container selfhosted-authelia-1 Started 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1018830Z  Container selfhosted-mods-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1020630Z  Container selfhosted-info-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1022240Z  Container selfhosted-travel-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1023880Z  Container selfhosted-authelia-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1025520Z  Container selfhosted-db-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1027040Z  Container selfhosted-backup-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1028690Z  Container selfhosted-socket-proxy-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1030440Z  Container selfhosted-diary-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1031990Z  Container selfhosted-traefik-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1033650Z  Container selfhosted-files-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.1035210Z  Container selfhosted-db-backup-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6126120Z  Container selfhosted-travel-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6169900Z  Container selfhosted-socket-proxy-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6171020Z  Container selfhosted-traefik-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6171960Z  Container selfhosted-info-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6172790Z  Container selfhosted-mods-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6173570Z  Container selfhosted-diary-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6174370Z  Container selfhosted-db-backup-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6175150Z  Container selfhosted-backup-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6175980Z  Container selfhosted-files-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:12:56.6176740Z  Container selfhosted-db-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1047760Z  Container selfhosted-authelia-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1315100Z ##[group]Run docker compose up -d --force-recreate --wait authelia files
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1315760Z ^[[36;1mdocker compose up -d --force-recreate --wait authelia files^[[0m
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1325950Z shell: /bin/bash -e {0}
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1326310Z env:
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1326840Z   POSTGRES_PASSWORD: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1327280Z   LOGIN_PASSWORD_HASH: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1327740Z   AUTHELIA_SESSION_SECRET: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1328220Z   AUTHELIA_STORAGE_ENCRYPTION_KEY: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1328630Z   BACKUP_PASSPHRASE: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1328920Z   BACKUP_DIR: /Users/Shared/selfhosted-backups
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1329240Z   PUBLIC_HOST: angeles.tail152d30.ts.net
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.1329550Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.2366000Z  Container selfhosted-files-1 Recreate 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.2366600Z  Container selfhosted-authelia-1 Recreate 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.3523840Z  Container selfhosted-authelia-1 Recreated 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.4708990Z  Container selfhosted-files-1 Recreated 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.4709460Z  Container selfhosted-files-1 Starting 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.4709810Z  Container selfhosted-authelia-1 Starting 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.5264170Z  Container selfhosted-files-1 Started 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.5853710Z  Container selfhosted-authelia-1 Started 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.6180160Z  Container selfhosted-authelia-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:13:01.6181020Z  Container selfhosted-files-1 Waiting 
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6203930Z  Container selfhosted-files-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6205930Z  Container selfhosted-authelia-1 Healthy 
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6401160Z ##[group]Run docker image prune -f
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6401860Z ^[[36;1mdocker image prune -f^[[0m
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6419800Z shell: /bin/bash -e {0}
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6420340Z env:
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6451750Z   POSTGRES_PASSWORD: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6452800Z   LOGIN_PASSWORD_HASH: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6453730Z   AUTHELIA_SESSION_SECRET: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6454940Z   AUTHELIA_STORAGE_ENCRYPTION_KEY: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6455780Z   BACKUP_PASSPHRASE: ***
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6456370Z   BACKUP_DIR: /Users/Shared/selfhosted-backups
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6457080Z   PUBLIC_HOST: angeles.tail152d30.ts.net
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.6457700Z ##[endgroup]
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.7786640Z Total reclaimed space: 0B
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.8315420Z Post job cleanup.
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.9609730Z [command]/usr/bin/git version
+deploy	UNKNOWN STEP	2026-12-12T05:13:06.9974020Z git version 2.50.1 (Apple Git-155)
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.0019600Z Temporarily overriding HOME='/Users/family/actions-runner/_work/_temp/61cb1faf-d1c7-4ff1-8649-0586919a2546' before making global git config changes
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.0020410Z Adding repository directory to the temporary git global config as a safe directory
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.0029470Z [command]/usr/bin/git config --global --add safe.directory /Users/family/actions-runner/_work/devops26-27-PROJECT/devops26-27-PROJECT
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.0393750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.0756560Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.2944290Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.3268680Z http.https://github.com/.extraheader
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.3280140Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.3625740Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.5851950Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.6192040Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+deploy	UNKNOWN STEP	2026-12-12T05:13:07.8499780Z Cleaning up orphan processes
