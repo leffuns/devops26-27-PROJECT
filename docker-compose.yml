@@ -336,10 +336,14 @@ volumes:
   travel-data:
 
 configs:
-  # Gebruikerslijst van Authelia. De wachtwoord-hash komt uit .env of uit een GitHub-secret, nooit uit Git.
+  # Gebruikerslijst van Authelia. De wachtwoord-hashes komen uit .env of uit GitHub-secrets, nooit uit Git.
+  # angeles is mijn account. docent is voor de docenten, met dezelfde rechten.
   authelia-users:
     content: |
       users:
         angeles:
           displayname: 'Angeles'
           password: '${LOGIN_PASSWORD_HASH:?missing, see .env.example}'
+        docent:
+          displayname: 'Docent'
+          password: '${DOCENT_PASSWORD_HASH:?missing, see .env.example}'

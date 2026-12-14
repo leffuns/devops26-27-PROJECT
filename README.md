@@ -4,9 +4,14 @@ Self-hosted setup voor het vak DevOps (AP Hogeschool, 2026-2027).
 
 Mijn eigen diensten draaien in Docker-containers op hardware die ik zelf beheer, achter een reverse proxy, en zijn publiek bereikbaar via HTTPS.
 
-Dit project wordt stap voor stap opgebouwd. De Git-historiek toont hoe het gegroeid is.
+## Voor de docenten
 
-**Repo:** <https://github.com/leffuns/devops26-27-PROJECT>. De volledige historiek staat onder *Commits*, elke automatische uitrol onder *Actions*.
+- **Site:** <https://angeles.tail152d30.ts.net/>
+- **Repo:** <https://github.com/leffuns/devops26-27-PROJECT>. De volledige historiek staat onder *Commits*, elke automatische uitrol onder *Actions*.
+- **Login** voor `/mods/`, `/files/`, `/dashboard/` en `/travel/edit`: gebruiker `docent`. Het wachtwoord staat in `LOGIN-DOCENTEN.txt` in de zip en in mijn inzending op DigitAP, niet in Git: de repo is publiek.
+- Met dat account kan je alles wat ik kan, ook iets toevoegen of aanpassen. Elke nacht wordt er een backup gemaakt.
+- **Zonder login:** de infopagina `/`, de reiskaart `/travel/` en de loginpagina `/auth/`.
+- **Dagboek** (`/diary/`): Trilium heeft maar één wachtwoord, en dat opent mijn persoonlijke dagboek. Dat geef ik niet door; ik toon het tijdens de verdediging.
 
 ## Hoe het verkeer loopt
 
@@ -47,11 +52,11 @@ Vijf diensten (infopagina, Mod Ledger, dagboek, bestanden, reiskaart), plus de l
 - Draait Authelia even niet (bv. tijdens een uitrol), dan geeft Traefik een foutmelding en blijven de beveiligde paden dicht. Daarom staat de middleware `login` bij Traefik, niet bij Authelia.
 - Authelia heeft één regel voor het hele adres: inloggen. Welke paden publiek zijn, beslist Traefik (alleen die routes gebruiken de middleware `login`). Zet dus nooit regels per pad in Authelia: Authelia leest het pad uit headers die een bezoeker zelf kan meesturen.
 - Na 3 foute wachtwoorden binnen 2 minuten is de gebruiker 5 minuten geblokkeerd (per gebruiker, niet per IP-adres).
-- Het wachtwoord staat nergens in Git, alleen als hash in `.env` en in een GitHub-secret.
+- Er zijn twee gebruikers: `angeles` (ik) en `docent` (voor de docenten). De wachtwoorden staan nergens in Git, alleen als hash in `.env` en in GitHub-secrets (`LOGIN_PASSWORD_HASH` en `DOCENT_PASSWORD_HASH`).
 - Authelia werkt alleen via HTTPS op het publieke adres (`PUBLIC_HOST`). Op `http://localhost` werken `/mods/`, `/files/`, `/dashboard/` en `/travel/edit` dus niet, de andere paden wel.
 - Het dagboek staat niet achter Authelia: Trilium heeft zijn eigen login. Met Authelia ervoor zou ik twee keer moeten inloggen, en de desktop-app van Trilium kan niet synchroniseren via een loginpagina.
 
-Wachtwoord veranderen: maak een nieuwe hash, zet die in het GitHub-secret `LOGIN_PASSWORD_HASH` (en in `.env` als je lokaal test) en rol opnieuw uit.
+Wachtwoord veranderen: maak een nieuwe hash, zet die in het GitHub-secret `LOGIN_PASSWORD_HASH` (voor `docent`: `DOCENT_PASSWORD_HASH`), en in `.env` als je lokaal test, en rol opnieuw uit.
 
 ```sh
 docker run --rm -it authelia/authelia:4.39.28 authelia crypto hash generate argon2
@@ -150,7 +155,7 @@ De uitrol gebeurt via een *self-hosted runner*: een programma van GitHub op mijn
 Eenmalig instellen op GitHub (Settings):
 
 1. **Secrets and variables → Actions** (dezelfde waarden als in `.env`, zonder aanhalingstekens):
-   - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
+   - secrets: `POSTGRES_PASSWORD`, `LOGIN_PASSWORD_HASH`, `DOCENT_PASSWORD_HASH`, `AUTHELIA_SESSION_SECRET`, `AUTHELIA_STORAGE_ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`
    - variables: `BACKUP_DIR` (bv. `/Users/Shared/selfhosted-backups`) en `PUBLIC_HOST` (het adres van de server bij Tailscale, bv. `angeles.tail152d30.ts.net`)
 2. **Actions → Runners → New self-hosted runner** (macOS): voer de getoonde commando's uit op de server. Start de runner daarna als dienst met `./svc.sh install` en `./svc.sh start`, zodat hij vanzelf meestart.
 3. **Actions → General → Fork pull request workflows**: kies *Require approval for all external contributors*, zodat niemand anders code kan uitvoeren op mijn server.

@@ -7,7 +7,7 @@ server:
 
 authentication_backend:
   file:
-    path: '/etc/authelia/users.yml'   # gemaakt door docker compose (configs), met de wachtwoord-hash
+    path: '/etc/authelia/users.yml'   # gemaakt door docker compose (configs), met de wachtwoord-hashes
   password_reset:
     disable: true   # geen "wachtwoord vergeten": er is geen mailserver
 
